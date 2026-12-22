@@ -14,6 +14,8 @@
     .ex-specimen > * { margin: 0 0 var(--space-4); }
     .ex-section { margin-bottom: var(--space-8); }
     .ex-scoped { padding: var(--space-8) 0; }
+    .ex-dense { height: 560px; }
+    @media (max-width: 1023px) { .ex-dense { height: auto; } }
   </style>
 </head>
 <body class="mp-root" style="margin: 0">
@@ -231,10 +233,101 @@
     </div>
   </section>
 
+  <section class="mp-band mp-frame">
+    <p class="mp-folio" style="margin-bottom: var(--space-4)"><span>05</span><span>Dense</span></p>
+    <div class="mp-app ex-dense" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden">
+      <aside class="mp-panel" style="border-right: 1px solid var(--border-subtle)">
+        <div class="mp-panel-section">
+          <p class="mp-label" style="margin: 0">Example · Accounts</p>
+          <p class="mp-h4" style="margin: var(--space-1) 0 0">Holdings</p>
+          <p class="mp-caption" style="margin: var(--space-2) 0 0">6 positions · 4 accounts</p>
+        </div>
+        <div class="mp-panel-section mp-panel-section--scroll">
+          <div class="mp-panel-group">
+            <span class="mp-label">Total</span>
+            <div class="mp-panel-figure">$248,000</div>
+            <p class="mp-caption" style="margin: var(--space-1) 0 var(--space-3)">across every account</p>
+            <ul class="mp-filter" id="ex-kinds">
+              <li><button class="mp-filter-row" type="button" aria-pressed="true"><span class="mp-filter-label">All</span></button></li>
+              <li><button class="mp-filter-row mp-cat-1" type="button" aria-pressed="false"><span class="mp-dot"></span><span class="mp-filter-label">Taxable</span><span class="mp-filter-value">$112k</span><span class="mp-filter-share">45%</span></button></li>
+              <li><button class="mp-filter-row mp-cat-2" type="button" aria-pressed="false"><span class="mp-dot"></span><span class="mp-filter-label">Retirement</span><span class="mp-filter-value">$86k</span><span class="mp-filter-share">35%</span></button></li>
+              <li><button class="mp-filter-row mp-cat-3" type="button" aria-pressed="false"><span class="mp-dot"></span><span class="mp-filter-label">Savings</span><span class="mp-filter-value">$30k</span><span class="mp-filter-share">12%</span></button></li>
+              <li><button class="mp-filter-row mp-cat-4" type="button" aria-pressed="false"><span class="mp-dot"></span><span class="mp-filter-label">Crypto</span><span class="mp-filter-value">$20k</span><span class="mp-filter-share">8%</span></button></li>
+            </ul>
+          </div>
+          <div class="mp-panel-group">
+            <span class="mp-label">Accounts</span>
+            <ul class="mp-filter">
+              <li><label class="mp-filter-row mp-cat-1"><input type="checkbox" checked><span class="mp-dot"></span><span class="mp-filter-label">Brokerage</span><span class="mp-filter-value">TAX</span></label></li>
+              <li><label class="mp-filter-row mp-cat-2"><input type="checkbox" checked><span class="mp-dot"></span><span class="mp-filter-label">Workplace plan</span><span class="mp-filter-value">RET</span></label></li>
+              <li><label class="mp-filter-row mp-cat-3"><input type="checkbox" checked><span class="mp-dot"></span><span class="mp-filter-label">High-yield</span><span class="mp-filter-value">SAV</span></label></li>
+              <li><label class="mp-filter-row mp-cat-4"><input type="checkbox"><span class="mp-dot"></span><span class="mp-filter-label">Cold wallet</span><span class="mp-filter-value">CRY</span></label></li>
+            </ul>
+          </div>
+        </div>
+        <div class="mp-panel-section"><span class="mp-caption">Prices as of 1 Jan</span></div>
+      </aside>
+      <div style="display: flex; flex-direction: column; min-width: 0; min-height: 0">
+        <div role="tablist" class="mp-tabs" aria-label="Views" id="ex-tabs" style="margin: 0; padding: var(--space-3) var(--space-5) 0">
+          <button class="mp-tab" role="tab" type="button" id="ex-tab-1" aria-controls="ex-panel-1" aria-selected="true">Projections</button>
+          <button class="mp-tab" role="tab" type="button" id="ex-tab-2" aria-controls="ex-panel-2" aria-selected="false" tabindex="-1">Positions</button>
+        </div>
+        <div role="tabpanel" id="ex-panel-1" aria-labelledby="ex-tab-1" style="flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-5)">
+          <ul class="mp-legend" style="margin-bottom: var(--space-4)">
+            <li class="mp-legend-item mp-cat-1"><span class="mp-legend-swatch"></span>Base · 7% a year</li>
+            <li class="mp-legend-item mp-cat-2"><span class="mp-legend-swatch"></span>Bull · 11%</li>
+            <li class="mp-legend-item mp-cat-3"><span class="mp-legend-swatch mp-legend-swatch--dash"></span>Plan <span class="mp-caption">(implied)</span></li>
+          </ul>
+          <div class="mp-table-wrap">
+            <table class="mp-table mp-table--dense">
+              <thead><tr><th>Position</th><th class="mp-num">Now</th><th class="mp-num">Bear</th><th class="mp-num">Base</th><th class="mp-num">Bull</th></tr></thead>
+              <tbody>
+                <tr><td>Northwind Rail</td><td class="mp-num">$64,000</td><td class="mp-num mp-down">$48,000<span class="mp-cell-sub">−25%</span></td><td class="mp-num">$90,000<span class="mp-cell-sub">+41%</span></td><td class="mp-num mp-up">$128,000<span class="mp-cell-sub">+100%</span></td></tr>
+                <tr><td>Harbor Grid</td><td class="mp-num">$52,000</td><td class="mp-num mp-down">$41,000<span class="mp-cell-sub">−21%</span></td><td class="mp-num">$70,000<span class="mp-cell-sub">+35%</span></td><td class="mp-num mp-up">$96,000<span class="mp-cell-sub">+85%</span></td></tr>
+                <tr><td>Alder Labs</td><td class="mp-num">$38,000</td><td class="mp-num mp-down">$22,000<span class="mp-cell-sub">−42%</span></td><td class="mp-num">$57,000<span class="mp-cell-sub">+50%</span></td><td class="mp-num mp-up">$110,000<span class="mp-cell-sub">+189%</span></td></tr>
+                <tr><td>Index fund</td><td class="mp-num">$94,000</td><td class="mp-num mp-down">$80,000<span class="mp-cell-sub">−15%</span></td><td class="mp-num">$122,000<span class="mp-cell-sub">+30%</span></td><td class="mp-num mp-up">$141,000<span class="mp-cell-sub">+50%</span></td></tr>
+              </tbody>
+              <tfoot><tr><td>Total</td><td class="mp-num">$248,000</td><td class="mp-num">$191,000</td><td class="mp-num">$339,000</td><td class="mp-num">$475,000</td></tr></tfoot>
+            </table>
+          </div>
+        </div>
+        <div role="tabpanel" id="ex-panel-2" aria-labelledby="ex-tab-2" hidden style="flex: 1; min-height: 0">
+          <div class="mp-panes">
+            <div class="mp-pane mp-pane--narrow" style="--pane-width: 280px">
+              <p class="mp-label" style="margin: 0 0 var(--space-2)">This week</p>
+              <details class="mp-disclosure"><summary><span style="flex: 1">Northwind Rail</span><span class="mp-badge mp-badge--success">Add</span></summary><div class="mp-disclosure-body">Below the comfort line. Add in two parts, a week apart.</div></details>
+              <details class="mp-disclosure"><summary><span style="flex: 1">Alder Labs</span><span class="mp-badge mp-badge--warning">Hold</span></summary><div class="mp-disclosure-body">Near the top of its range. Wait for results.</div></details>
+              <details class="mp-disclosure"><summary><span style="flex: 1">Harbor Grid</span><span class="mp-badge">Watch</span></summary><div class="mp-disclosure-body">No change this week.</div></details>
+            </div>
+            <div class="mp-pane">
+              <p class="mp-label" style="margin: 0 0 var(--space-1)">Northwind Rail</p>
+              <p class="mp-h4" style="margin: 0 0 var(--space-4)">$64,000 <span class="mp-up mp-code">+$9,200 (+16.8%)</span></p>
+              <div class="mp-meter mp-cat-1" role="img" aria-label="Held $64,000 of a $120,000 stretch target: past the $40,000 minimum, short of the $80,000 comfort line.">
+                <div class="mp-meter-track">
+                  <div class="mp-meter-zone" style="--from: 0%; --to: 33%"></div>
+                  <div class="mp-meter-fill" style="--to: 53%"></div>
+                  <div class="mp-meter-zone mp-meter-zone--hatch" style="--from: 45%; --to: 53%"></div>
+                  <div class="mp-meter-mark" style="--at: 33%"></div>
+                  <div class="mp-meter-mark" style="--at: 67%"></div>
+                </div>
+                <div class="mp-meter-scale">
+                  <span class="mp-meter-label" style="--at: 0%">$0<small>start</small></span>
+                  <span class="mp-meter-label" style="--at: 33%">$40k<small>min</small></span>
+                  <span class="mp-meter-label" style="--at: 67%">$80k<small>comfort</small></span>
+                  <span class="mp-meter-label" style="--at: 100%">$120k<small>stretch</small></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="mp-band">
     <div data-shade="newsprint" class="ex-scoped" id="ex-scoped">
       <div class="mp-frame mp-grid">
-        <div class="mp-rail"><p class="mp-folio mp-folio--stack"><span>05</span><span>Scoped</span></p></div>
+        <div class="mp-rail"><p class="mp-folio mp-folio--stack"><span>06</span><span>Scoped</span></p></div>
         <div class="mp-measure">
           <h2 class="mp-h2" style="margin: 0 0 var(--space-3)">A section on different paper</h2>
           <p class="mp-body" style="margin: 0 0 var(--space-4)">This band carries <span class="mp-code" id="ex-scoped-code">data-shade="newsprint"</span>: the other shade of the page's mood, so it always contrasts. The way a magazine runs one section on different paper.</p>
@@ -278,6 +371,28 @@
   document.querySelectorAll('#chips .mp-chip').forEach(c => c.addEventListener('click', () => {
     document.querySelectorAll('#chips .mp-chip').forEach(o => o.setAttribute('aria-pressed', String(o === c)));
   }));
+  // Filter rows: one at a time.
+  document.querySelectorAll('#ex-kinds .mp-filter-row').forEach(r => r.addEventListener('click', () => {
+    document.querySelectorAll('#ex-kinds .mp-filter-row').forEach(o => o.setAttribute('aria-pressed', String(o === r)));
+  }));
+  // Tabs: click or arrow keys switch the panel in place.
+  const tabs = [...document.querySelectorAll('#ex-tabs [role="tab"]')];
+  function select(tab) {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    tab.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', e => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (step) { e.preventDefault(); select(tabs[(i + step + tabs.length) % tabs.length]); }
+    });
+  });
 </script>
 </body>
 </html>

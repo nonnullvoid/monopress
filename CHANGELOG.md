@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+- Category roles `cat-1` … `cat-4` (blue, teal, violet, magenta), solved per shade like the status roles. Each gives `--fn-cat-N`, `-subtle` and `-line`, and generated shades get them too (SPEC §3.5).
+- Dense views (`css/data.css`, SPEC §10.1): `.mp-tabs`, `.mp-panel`, `.mp-filter`, `.mp-panes`, `.mp-table--dense` with a `<tfoot>` total row and `.mp-cell-sub`, `.mp-disclosure`, `.mp-meter`, `.mp-legend`, `.mp-dot`, `.mp-up` and `.mp-down`, and the `.mp-cat-N` classes.
+- The example page has a dense screen: a ruled side panel, tabs, a legend, a dense table with totals, and panes with disclosures and a meter.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added

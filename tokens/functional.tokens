@@ -1,5 +1,5 @@
 {
-  "$description": "Functional colour roles (SPEC §3.5). A role is a hue, not a swatch: the build solves its lightness in each shade so --fn-<role> meets 4.5:1 against --bg, and derives -subtle and -line from it. Hue is an OKLCH angle; chroma is the target OKLCH chroma, reduced if a shade can't reach it in sRGB.",
+  "$description": "Functional colour roles (SPEC §3.5): three for status, and cat-1…cat-4 for categories such as chart series and account types. A role is a hue, not a swatch: the build solves its lightness in each shade so --fn-<role> meets 4.5:1 against --bg, and derives -subtle and -line from it. Hue is an OKLCH angle; chroma is the target OKLCH chroma, reduced if a shade can't reach it in sRGB.",
   "fn": {
     "$type": "number",
     "success": {
@@ -13,6 +13,22 @@
     "destructive": {
       "hue": {"$value": 26},
       "chroma": {"$value": 0.17}
+    },
+    "cat-1": {
+      "hue": {"$value": 260},
+      "chroma": {"$value": 0.14}
+    },
+    "cat-2": {
+      "hue": {"$value": 210},
+      "chroma": {"$value": 0.14}
+    },
+    "cat-3": {
+      "hue": {"$value": 310},
+      "chroma": {"$value": 0.14}
+    },
+    "cat-4": {
+      "hue": {"$value": 350},
+      "chroma": {"$value": 0.14}
     }
   }
 }

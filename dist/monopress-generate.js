@@ -68,6 +68,22 @@ const DATA = {
     "destructive": {
       "hue": 26,
       "chroma": 0.17
+    },
+    "cat-1": {
+      "hue": 260,
+      "chroma": 0.14
+    },
+    "cat-2": {
+      "hue": 210,
+      "chroma": 0.14
+    },
+    "cat-3": {
+      "hue": 310,
+      "chroma": 0.14
+    },
+    "cat-4": {
+      "hue": 350,
+      "chroma": 0.14
     }
   },
   "gen": {

@@ -128,8 +128,10 @@ It's never allowed for hierarchy, decoration or navigation.
 **The system.** A functional colour is a named **role with a hue**, not a fixed swatch. There's no limit on how many roles a product defines.
 - **Per shade, each role produces three tokens:** `--fn-<role>`, `--fn-<role>-subtle` and `--fn-<role>-line`. These are the ink or icon colour, a background tint, and a border.
 - **They're tuned per shade,** so the role stays legible in every shade.
-- **Built-in roles:** `success`, `warning` and `destructive`.
-- **Custom roles:** a product adds its own, such as `--fn-gain`, `--fn-loss`, `--fn-cat-1` … `--fn-cat-n`.
+- **Built-in roles:**
+  - **Status:** `success`, `warning` and `destructive`.
+  - **Categories:** `cat-1` … `cat-4` (blue, teal, violet, magenta). They're for things that need telling apart but have no order or rank: chart series, account types, tags. Their hues are chosen to stay apart from each other and from the status roles in every shade, after contrast solving. Use them in order, and pair each with a label.
+- **Custom roles:** a product adds its own, such as `--fn-gain` or `--fn-loss`, or a fifth category.
 
 **Rules:**
 - **Contrast:** `--fn-<role>` meets 4.5:1 against `--bg`, and against its own `-subtle` tint, in every shade (WCAG AA for text). The build solves each role's lightness to meet this, and `scripts/check` enforces it.
@@ -363,7 +365,37 @@ A shadow is the shade's darkest step at low opacity.
 - **Stat:** a figure in the display serif with a mono label above it, and an optional change below in mono. A change may take a functional role, but it always carries its sign (+ or −), so colour is never the only signal.
 - **Data:** numbers in tables and figures use tabular numerals (`font-variant-numeric: tabular-nums`). Columns of figures align right.
 - **Status and categories** use functional colour (§3.5): `--fn-*` roles, never literals.
-- **Density** may tighten inside data views. The 8px rhythm still governs the spaces between components.
+- **Density** may tighten inside data views. The 8px rhythm still governs the spaces between components, and type never goes below `--text-xs`.
+
+### 10.1 Dense views
+
+Parts for screens that hold a lot at once, such as dashboards and portfolios (`css/data.css`).
+
+- **Tabs** (`.mp-tabs`, `.mp-tab`): an underlined row under a hairline. The chosen tab is ink with a 2px `--accent` underline.
+  - **Tabs that switch panels in place** use `role="tablist"`, `role="tab"` and `aria-selected`. The arrow keys move between them.
+  - **Tabs that go to another page** are links with `aria-current="page"`.
+  - **Too many to fit:** the row scrolls sideways.
+- **Panel** (`.mp-panel`): a column of sections ruled by hairlines, for a side panel or a pane.
+  - **A scrolling section** (`--scroll`) takes the spare height and scrolls on its own, so the head and foot stay put. On phones the page scrolls instead.
+  - **Groups** inside a section are spaced, not boxed, and each starts with a mono label.
+  - **A figure** (`.mp-panel-figure`) is set in the display serif.
+- **Filter rows** (`.mp-filter`, `.mp-filter-row`): a category dot, a label, a value and a share, both in mono.
+  - **The chosen row** sits on `--accent-subtle`.
+  - **Choosing several at once:** each row is a `<label>` around a native checkbox.
+- **Panes** (`.mp-panes`, `.mp-pane`): columns that scroll on their own, split by hairlines.
+  - **A narrow pane** keeps a fixed width (`--pane-width`, 360px by default).
+  - **Below 1024px** the panes stack and the page scrolls.
+- **Dense table** (`.mp-table--dense`): the table at `--text-xs`, with figures in mono and tighter rows.
+  - **A total row** goes in `<tfoot>`, ruled above in `--border` and set in `--fg`.
+  - **A second line** in a cell (`.mp-cell-sub`) carries a share or a note, in `--fg-3`.
+  - **Gains and losses** take `.mp-up` and `.mp-down`, and always carry their sign.
+- **Disclosure** (`.mp-disclosure`): a row that opens to show more, built on native `<details>`. A mono `+` or `−` marks it, and rows are ruled by hairlines.
+- **Meter** (`.mp-meter`): a range bar.
+  - **What it holds:** zones, a fill in the category colour, a hatched slice, marks, and labels underneath.
+  - **Positions** are percentages, passed as custom properties (`--from`, `--to`, `--at`), never as colours.
+  - **Accessibility:** it carries `role="img"` and an `aria-label` that says what it shows.
+- **Legend** (`.mp-legend`): what each line or colour in a chart means. A swatch is a line, a dashed line (for something implied or projected), or a dot.
+- **Category colour:** `.mp-cat-1` … `.mp-cat-4` sets `--cat` for whatever sits inside it: a dot, a legend swatch, a meter, or a badge.
 
 ---
 
@@ -375,7 +407,7 @@ A shadow is the shade's darkest step at low opacity.
 |---|---|
 | Ramp (per shade) | `--scale-0` … `--scale-10` (paper → ink), optional `--scale-hi` |
 | Roles (per shade) | Paper, lines, ink, accent and depth, as in §3.2 |
-| Functional (per shade) | `--fn-<role>`, `--fn-<role>-subtle`, `--fn-<role>-line` |
+| Functional (per shade) | `--fn-<role>`, `--fn-<role>-subtle`, `--fn-<role>-line`, for `success`, `warning`, `destructive` and `cat-1` … `cat-4` |
 | Type | `--font-display`, `--font-ui`, `--font-mono`; `--text-xs` … `--text-5xl`; `--weight-light` … `--weight-semibold`; `--leading-*`; `--tracking-*` |
 | Space | `--space-1` … `--space-32` |
 | Shape | `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl`, `--radius-full` |
