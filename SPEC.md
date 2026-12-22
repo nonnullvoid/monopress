@@ -338,6 +338,7 @@ A shadow is the shade's darkest step at low opacity.
 - **Chip:** a pill-shaped toggle in sans with a mono count. The chosen chip is filled with the ink colour.
 - **Badge:** a small mono label for status or category. It takes a functional role's three tokens (§3.5), or stays neutral.
 - **Table:** mono headers in the metadata voice, hairline rows, and figures right-aligned in tabular numerals.
+- **Form field:** a mono label, the control, then a hint in caption size. Inputs, text areas and selects are 40px tall, with a 1px `--border`, `--radius-md` and `--surface` fill, and the 2px `--accent` focus outline. An invalid field takes a `--fn-destructive` border, and its message says what to do. Checkboxes and radios are native controls in `--accent`.
 - **Shade switcher:**
   - **Layout:** one strip of 20px squares touching edge to edge, inside a `--radius-sm` frame with a 1px `--border` ring.
   - **Each square** carries its own `data-shade` and shows that shade's paper with a serif "A" in its ink.
@@ -350,7 +351,8 @@ A shadow is the shade's darkest step at low opacity.
 
 ## 10. In apps
 
-- **Sidebar:** where an app needs one, use a fixed 240px sidebar (`--sidebar-width`), placed on the grid.
+- **Sidebar:** where an app needs one, use a fixed 240px sidebar (`--sidebar-width`) on `--bg-subtle`, with the nav in groups under mono labels. The current item is `--fg` on `--surface`. On phones the sidebar becomes a top bar and the nav scrolls sideways.
+- **Stat:** a figure in the display serif with a mono label above it, and an optional change below in mono. A change may take a functional role, but it always carries its sign (+ or −), so colour is never the only signal.
 - **Data:** numbers in tables and figures use tabular numerals (`font-variant-numeric: tabular-nums`). Columns of figures align right.
 - **Status and categories** use functional colour (§3.5): `--fn-*` roles, never literals.
 - **Density** may tighten inside data views. The 8px rhythm still governs the spaces between components.

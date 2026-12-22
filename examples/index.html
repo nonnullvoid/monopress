@@ -135,6 +135,48 @@
           </div>
         </div>
         <div class="ex-section">
+          <p class="mp-label">Stats</p>
+          <div class="mp-stats">
+            <div class="mp-stat"><span class="mp-label">Pieces</span><span class="mp-stat-value">128</span><span class="mp-stat-change mp-stat-change--up">+12 this year</span></div>
+            <div class="mp-stat"><span class="mp-label">Readers</span><span class="mp-stat-value">4,210</span><span class="mp-stat-change mp-stat-change--down">−3.4%</span></div>
+            <div class="mp-stat"><span class="mp-label">Drafts</span><span class="mp-stat-value">7</span><span class="mp-stat-change">No change</span></div>
+          </div>
+        </div>
+        <div class="ex-section">
+          <p class="mp-label">Form</p>
+          <form style="display: grid; gap: var(--space-4); max-width: 420px" onsubmit="return false">
+            <div class="mp-field">
+              <label class="mp-label" for="ex-title">Title</label>
+              <input class="mp-input" id="ex-title" placeholder="The design, explained">
+              <p class="mp-hint">Sentence case. Shown on the card.</p>
+            </div>
+            <div class="mp-field">
+              <label class="mp-label" for="ex-kind">Kind</label>
+              <div class="mp-select"><select id="ex-kind"><option>Software</option><option>Writing</option><option>Note</option></select></div>
+            </div>
+            <div class="mp-field">
+              <label class="mp-label" for="ex-slug">Slug</label>
+              <input class="mp-input" id="ex-slug" value="the design" aria-invalid="true" aria-describedby="ex-slug-error">
+              <p class="mp-error" id="ex-slug-error">Use lowercase letters and hyphens, like the-design.</p>
+            </div>
+            <div class="mp-field">
+              <label class="mp-label" for="ex-dek">Dek</label>
+              <textarea class="mp-textarea" id="ex-dek" placeholder="One or two sentences."></textarea>
+            </div>
+            <div class="mp-field">
+              <label class="mp-label" for="ex-locked">Catalogue number</label>
+              <input class="mp-input" id="ex-locked" value="No. 006" disabled>
+            </div>
+            <div class="ex-stack">
+              <label class="mp-check"><input type="checkbox" checked> Featured</label>
+              <label class="mp-check"><input type="radio" name="ex-status" checked> Live</label>
+              <label class="mp-check"><input type="radio" name="ex-status"> Draft</label>
+              <label class="mp-check"><input type="checkbox" disabled> Archived</label>
+            </div>
+            <div class="ex-stack"><button class="mp-button" type="submit">Save</button></div>
+          </form>
+        </div>
+        <div class="ex-section">
           <p class="mp-label">Table</p>
           <table class="mp-table">
             <thead><tr><th>Item</th><th>Status</th><th class="mp-num">Count</th><th class="mp-num">Change</th></tr></thead>
@@ -156,10 +198,43 @@
     </div>
   </section>
 
+  <section class="mp-band mp-frame">
+    <p class="mp-folio" style="margin-bottom: var(--space-4)"><span>04</span><span>App</span></p>
+    <div class="mp-app" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; min-height: 420px">
+      <aside class="mp-sidebar">
+        <a class="mp-sidebar-brand" href="#">Ledger</a>
+        <ul class="mp-nav">
+          <li class="mp-nav-label mp-label">Library</li>
+          <li><a href="#" aria-current="page">Pieces <span class="mp-nav-count">128</span></a></li>
+          <li><a href="#">Drafts <span class="mp-nav-count">7</span></a></li>
+          <li><a href="#">Archive</a></li>
+          <li class="mp-nav-label mp-label">Account</li>
+          <li><a href="#">Settings</a></li>
+        </ul>
+      </aside>
+      <div class="mp-app-main">
+        <h2 class="mp-h3" style="margin: 0 0 var(--space-6)">Pieces</h2>
+        <div class="mp-stats" style="margin-bottom: var(--space-8)">
+          <div class="mp-stat"><span class="mp-label">Live</span><span class="mp-stat-value">96</span></div>
+          <div class="mp-stat"><span class="mp-label">This month</span><span class="mp-stat-value">8</span><span class="mp-stat-change mp-stat-change--up">+2</span></div>
+          <div class="mp-stat"><span class="mp-label">Failed builds</span><span class="mp-stat-value">1</span><span class="mp-stat-change mp-stat-change--down">+1</span></div>
+        </div>
+        <table class="mp-table">
+          <thead><tr><th>Piece</th><th>Status</th><th class="mp-num">Words</th></tr></thead>
+          <tbody>
+            <tr><td>The design, explained</td><td><span class="mp-badge mp-badge--success">Live</span></td><td class="mp-num">2,140</td></tr>
+            <tr><td>A print style</td><td><span class="mp-badge mp-badge--warning">Draft</span></td><td class="mp-num">860</td></tr>
+            <tr><td>Shades and moods</td><td><span class="mp-badge mp-badge--destructive">Failed</span></td><td class="mp-num">1,032</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <section class="mp-band">
     <div data-shade="black" class="ex-scoped">
       <div class="mp-frame mp-grid">
-        <div class="mp-rail"><p class="mp-folio mp-folio--stack"><span>04</span><span>Scoped</span></p></div>
+        <div class="mp-rail"><p class="mp-folio mp-folio--stack"><span>05</span><span>Scoped</span></p></div>
         <div class="mp-measure">
           <h2 class="mp-h2" style="margin: 0 0 var(--space-3)">A section on different paper</h2>
           <p class="mp-body" style="margin: 0 0 var(--space-4)">This band carries <span class="mp-code">data-shade="black"</span>, the way a magazine runs one section on different paper.</p>

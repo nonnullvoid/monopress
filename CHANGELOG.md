@@ -4,6 +4,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+### Added
+- Forms (`css/forms.css`): `.mp-field`, `.mp-input`, `.mp-textarea`, `.mp-select`, `.mp-check`, `.mp-hint` and `.mp-error`, with hover, focus, invalid and disabled states.
+- Apps (`css/app.css`): the `.mp-app` shell with `.mp-sidebar` and `.mp-nav` (which becomes a top bar on phones), and the `.mp-stat` figure with `.mp-stat-change--up` and `--down`.
+- The example page shows a form, stats and an app screen.
+
 ## [0.1.0] - 2026-12-21
 
 The first release.

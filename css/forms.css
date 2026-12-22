@@ -1,0 +1,83 @@
+/* Forms: field, input, textarea, select, checkbox and radio. SPEC §9. Tokens only. */
+
+.mp-field { display: grid; gap: var(--space-2); }
+.mp-field > .mp-label { color: var(--fg-2); }
+.mp-hint { margin: 0; font-size: var(--text-xs); line-height: var(--leading-relaxed); color: var(--fg-3); }
+
+.mp-input,
+.mp-textarea,
+.mp-select select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--fg);
+  transition: border-color var(--transition-fast);
+}
+.mp-textarea { min-height: 96px; resize: vertical; }
+.mp-input::placeholder,
+.mp-textarea::placeholder { color: var(--fg-3); }
+
+.mp-input:hover,
+.mp-textarea:hover,
+.mp-select select:hover { border-color: var(--border-strong); }
+
+.mp-input:focus-visible,
+.mp-textarea:focus-visible,
+.mp-select select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+/* Invalid: the border and the message take the destructive role; the message says what to do. */
+.mp-input[aria-invalid="true"],
+.mp-textarea[aria-invalid="true"],
+.mp-select select[aria-invalid="true"] { border-color: var(--fn-destructive); }
+.mp-error { margin: 0; font-size: var(--text-xs); color: var(--fn-destructive); }
+
+.mp-input:disabled,
+.mp-textarea:disabled,
+.mp-select select:disabled { background: var(--bg-subtle); border-color: var(--border-subtle); color: var(--fg-disabled); }
+
+/* Select: the native control, with a drawn chevron in the text colour. */
+.mp-select { position: relative; }
+.mp-select select { appearance: none; padding-right: var(--space-8); cursor: pointer; }
+.mp-select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  color: var(--fg-3);
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
+.mp-select select option { background: var(--surface); color: var(--fg); }
+
+/* Checkbox and radio: native controls in the accent role. */
+.mp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+  cursor: pointer;
+}
+.mp-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.mp-check:has(input:disabled) { color: var(--fg-disabled); cursor: not-allowed; }

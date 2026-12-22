@@ -1,0 +1,83 @@
+/* Apps: the shell, sidebar navigation and stat figure. SPEC §10. Tokens only. */
+
+/* Shell: a fixed-width sidebar beside the main area. */
+.mp-app {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100%;
+}
+.mp-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-4);
+  border-right: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+.mp-sidebar-brand {
+  padding: 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg);
+  text-decoration: none;
+}
+.mp-app-main { min-width: 0; padding: var(--space-6) var(--space-8); }
+
+/* Navigation: groups under mono labels; the current item is ink on a surface. */
+.mp-nav { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.mp-nav-label { padding: var(--space-4) var(--space-3) var(--space-1); }
+.mp-nav a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+  text-decoration: none;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+.mp-nav a:hover { color: var(--fg); background: var(--surface); }
+.mp-nav a[aria-current="page"] { color: var(--fg); background: var(--surface); font-weight: var(--weight-medium); }
+.mp-nav a:active { transform: scale(0.98); }
+.mp-nav-count { margin-left: auto; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); font-variant-numeric: tabular-nums; }
+
+/* Phones: the sidebar becomes a top bar, and the nav scrolls sideways. */
+@media (max-width: 639px) {
+  .mp-app { grid-template-columns: minmax(0, 1fr); }
+  .mp-sidebar {
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .mp-nav { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .mp-nav-label { display: none; }
+  .mp-nav a { white-space: nowrap; }
+  .mp-app-main { padding: var(--space-4); }
+}
+
+/* Stat: a figure in the display serif with a mono label, and an optional change. */
+.mp-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--grid-gutter);
+}
+.mp-stat {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+.mp-stat-value {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.mp-stat-change { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.mp-stat-change--up { color: var(--fn-success); }
+.mp-stat-change--down { color: var(--fn-destructive); }

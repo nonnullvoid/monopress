@@ -1,4 +1,4 @@
-/* Monopress 0.1.0. Built from tokens/ and css/ by scripts/build. Do not edit. */
+/* Monopress 0.2.0. Built from tokens/ and css/ by scripts/build. Do not edit. */
 
 /* Base: type, space, shape, motion, layout. */
 :root {
@@ -776,3 +776,173 @@
   .mp-lead .mp-cover, .mp-lead .mp-card-text { grid-column: 1 / -1; }
   .mp-lead .mp-card-text { margin-top: var(--space-4); }
 }
+
+/* ---- css/app.css ---- */
+/* Apps: the shell, sidebar navigation and stat figure. SPEC §10. Tokens only. */
+
+/* Shell: a fixed-width sidebar beside the main area. */
+.mp-app {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100%;
+}
+.mp-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-4);
+  border-right: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+.mp-sidebar-brand {
+  padding: 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg);
+  text-decoration: none;
+}
+.mp-app-main { min-width: 0; padding: var(--space-6) var(--space-8); }
+
+/* Navigation: groups under mono labels; the current item is ink on a surface. */
+.mp-nav { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.mp-nav-label { padding: var(--space-4) var(--space-3) var(--space-1); }
+.mp-nav a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+  text-decoration: none;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+.mp-nav a:hover { color: var(--fg); background: var(--surface); }
+.mp-nav a[aria-current="page"] { color: var(--fg); background: var(--surface); font-weight: var(--weight-medium); }
+.mp-nav a:active { transform: scale(0.98); }
+.mp-nav-count { margin-left: auto; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); font-variant-numeric: tabular-nums; }
+
+/* Phones: the sidebar becomes a top bar, and the nav scrolls sideways. */
+@media (max-width: 639px) {
+  .mp-app { grid-template-columns: minmax(0, 1fr); }
+  .mp-sidebar {
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .mp-nav { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .mp-nav-label { display: none; }
+  .mp-nav a { white-space: nowrap; }
+  .mp-app-main { padding: var(--space-4); }
+}
+
+/* Stat: a figure in the display serif with a mono label, and an optional change. */
+.mp-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--grid-gutter);
+}
+.mp-stat {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+.mp-stat-value {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.mp-stat-change { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.mp-stat-change--up { color: var(--fn-success); }
+.mp-stat-change--down { color: var(--fn-destructive); }
+
+/* ---- css/forms.css ---- */
+/* Forms: field, input, textarea, select, checkbox and radio. SPEC §9. Tokens only. */
+
+.mp-field { display: grid; gap: var(--space-2); }
+.mp-field > .mp-label { color: var(--fg-2); }
+.mp-hint { margin: 0; font-size: var(--text-xs); line-height: var(--leading-relaxed); color: var(--fg-3); }
+
+.mp-input,
+.mp-textarea,
+.mp-select select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--fg);
+  transition: border-color var(--transition-fast);
+}
+.mp-textarea { min-height: 96px; resize: vertical; }
+.mp-input::placeholder,
+.mp-textarea::placeholder { color: var(--fg-3); }
+
+.mp-input:hover,
+.mp-textarea:hover,
+.mp-select select:hover { border-color: var(--border-strong); }
+
+.mp-input:focus-visible,
+.mp-textarea:focus-visible,
+.mp-select select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+/* Invalid: the border and the message take the destructive role; the message says what to do. */
+.mp-input[aria-invalid="true"],
+.mp-textarea[aria-invalid="true"],
+.mp-select select[aria-invalid="true"] { border-color: var(--fn-destructive); }
+.mp-error { margin: 0; font-size: var(--text-xs); color: var(--fn-destructive); }
+
+.mp-input:disabled,
+.mp-textarea:disabled,
+.mp-select select:disabled { background: var(--bg-subtle); border-color: var(--border-subtle); color: var(--fg-disabled); }
+
+/* Select: the native control, with a drawn chevron in the text colour. */
+.mp-select { position: relative; }
+.mp-select select { appearance: none; padding-right: var(--space-8); cursor: pointer; }
+.mp-select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  color: var(--fg-3);
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
+.mp-select select option { background: var(--surface); color: var(--fg); }
+
+/* Checkbox and radio: native controls in the accent role. */
+.mp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+  cursor: pointer;
+}
+.mp-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.mp-check:has(input:disabled) { color: var(--fg-disabled); cursor: not-allowed; }
