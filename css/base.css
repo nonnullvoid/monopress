@@ -1,0 +1,41 @@
+/* Base: the page, links, focus, disabled, reduced motion. SPEC §7. */
+
+.mp-root {
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--fg);
+  background-color: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Any container with its own shade paints its own paper. */
+[data-shade] { color: var(--fg); background-color: var(--bg); }
+
+.mp-root a { color: inherit; }
+
+.mp-root :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mp-root :disabled,
+.mp-root [aria-disabled="true"] {
+  color: var(--fg-disabled);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Data: figures line up. SPEC §10. */
+.mp-num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-root *,
+  .mp-root *::before,
+  .mp-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -351,3 +351,428 @@
     --fn-destructive-line: #e2a59d;
   }
 }
+
+/* ---- css/base.css ---- */
+/* Base: the page, links, focus, disabled, reduced motion. SPEC §7. */
+
+.mp-root {
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--fg);
+  background-color: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Any container with its own shade paints its own paper. */
+[data-shade] { color: var(--fg); background-color: var(--bg); }
+
+.mp-root a { color: inherit; }
+
+.mp-root :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mp-root :disabled,
+.mp-root [aria-disabled="true"] {
+  color: var(--fg-disabled);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Data: figures line up. SPEC §10. */
+.mp-num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-root *,
+  .mp-root *::before,
+  .mp-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---- css/type.css ---- */
+/* Type: three voices. SPEC §4. */
+
+.mp-display,
+.mp-h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg);
+}
+
+.mp-h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg);
+}
+
+.mp-h3 {
+  font-family: var(--font-ui);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  color: var(--fg);
+}
+
+.mp-h4 {
+  font-family: var(--font-ui);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--fg);
+}
+
+/* The metadata voice. */
+.mp-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+.mp-body {
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--fg-2);
+}
+
+.mp-body-sm {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--fg-2);
+}
+
+.mp-caption {
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  line-height: var(--leading-relaxed);
+  color: var(--fg-3);
+}
+
+.mp-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--fg-2);
+}
+
+/* ---- css/patterns.css ---- */
+/* Patterns. SPEC §9. Tokens only: no literal colours. */
+
+/* ── Band: vertical rhythm between sections ── */
+.mp-band { padding-top: var(--section-gap); }
+
+/* ── Masthead ── */
+.mp-masthead {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 56px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--blur-surface);
+  backdrop-filter: blur(8px);
+}
+.mp-masthead-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mp-masthead-brand {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg);
+  text-decoration: none;
+}
+.mp-masthead-links {
+  display: flex;
+  gap: 28px;
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-wide);
+}
+.mp-masthead-links a {
+  color: var(--fg-3);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+.mp-masthead-links a:hover,
+.mp-masthead-links a[aria-current="page"] { color: var(--fg); }
+@media (max-width: 639px) { .mp-masthead-links { gap: var(--space-4); } }
+
+/* ── Folio: the mono metadata line (NO. 001 · SOFTWARE · LIVE) ── */
+.mp-folio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+/* Folio rail: the stack in a header's rail; the first item is the catalogue number. */
+.mp-folio--stack { flex-direction: column; gap: var(--space-1); }
+.mp-folio--stack > :first-child { color: var(--fg); }
+@media (max-width: 639px) {
+  .mp-folio--stack { flex-direction: row; gap: var(--space-3); margin-bottom: var(--space-4); }
+}
+
+/* ── Feed and card ── */
+.mp-feed { row-gap: var(--space-12); align-items: start; }
+
+.mp-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+}
+.mp-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+  color: var(--fg);
+}
+.mp-card-dek {
+  margin: 0;
+  max-width: 34em;
+  line-height: var(--leading-normal);
+  color: var(--fg-2);
+}
+.mp-card:hover .mp-card-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.mp-card:hover .mp-cover { border-color: var(--border-strong); }
+
+/* ── Cover ── */
+.mp-cover {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transition: border-color var(--transition-fast);
+}
+.mp-cover--lead { aspect-ratio: 16 / 10; }
+.mp-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Typographic cover: the catalogue number, huge, when there is no image. */
+.mp-typo-cover { position: relative; height: 100%; container-type: size; }
+.mp-typo-cover-kind {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.mp-typo-cover-number {
+  position: absolute;
+  right: 4cqw;
+  bottom: -9cqh;
+  font-family: var(--font-display);
+  font-size: 62cqh;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--fg);
+}
+
+/* ── Action: a link that does something, with a trailing arrow ── */
+.mp-action {
+  display: inline-block;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-wide);
+  color: var(--fg);
+  text-decoration: none;
+  transition: border-color var(--transition-fast);
+}
+.mp-action::after { content: " →"; }
+.mp-action:hover { border-color: var(--fg); }
+
+/* ── Facts: label / value ── */
+.mp-facts { display: grid; gap: var(--space-1) 0; margin: 0; }
+.mp-facts dt {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.mp-facts dd { margin: 0 0 var(--space-2); font-size: var(--text-sm); color: var(--fg-2); }
+
+/* ── Chip: a pill toggle with a mono count ── */
+.mp-chip {
+  flex: none;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+.mp-chip:hover { color: var(--fg); border-color: var(--border-strong); }
+.mp-chip[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.mp-chip-count { margin-left: 2px; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); }
+.mp-chip[aria-pressed="true"] .mp-chip-count { color: inherit; }
+
+/* ── Badge: status and categories in functional colour (SPEC §3.5) ──
+   Built-in: --success, --warning, --destructive. A product adds its own role:
+   .mp-badge--gain { --badge-fg: var(--fn-gain); --badge-bg: var(--fn-gain-subtle); --badge-line: var(--fn-gain-line); } */
+.mp-badge {
+  display: inline-block;
+  padding: 1px var(--space-2);
+  border: 1px solid var(--badge-line, var(--border));
+  border-radius: var(--radius-sm);
+  background: var(--badge-bg, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--badge-fg, var(--fg-2));
+}
+.mp-badge--success { --badge-fg: var(--fn-success); --badge-bg: var(--fn-success-subtle); --badge-line: var(--fn-success-line); }
+.mp-badge--warning { --badge-fg: var(--fn-warning); --badge-bg: var(--fn-warning-subtle); --badge-line: var(--fn-warning-line); }
+.mp-badge--destructive { --badge-fg: var(--fn-destructive); --badge-bg: var(--fn-destructive-subtle); --badge-line: var(--fn-destructive-line); }
+
+/* ── Table: data, with figures aligned (SPEC §10) ── */
+.mp-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.mp-table th {
+  padding: 0 var(--space-4) var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.mp-table td {
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+  line-height: var(--leading-normal);
+  color: var(--fg-2);
+}
+.mp-table td:first-child { color: var(--fg); }
+.mp-table .mp-num, .mp-table th.mp-num { text-align: right; }
+
+/* ── Shade switcher: touching squares, each a preview of its own shade ──
+   Each .mp-swatch carries data-shade, so it paints that shade's paper and ink. */
+.mp-switcher {
+  display: inline-flex;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.mp-swatch {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.mp-swatch[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px currentColor; }
+.mp-swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* ── Colophon: the footer, one slim line ── */
+.mp-colophon {
+  margin-top: var(--section-gap);
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.mp-colophon-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.mp-colophon-links { display: flex; gap: var(--space-4); font-size: var(--text-sm); }
+.mp-colophon-links a { color: var(--fg-3); text-decoration: none; }
+.mp-colophon-links a:hover { color: var(--fg); }
+
+/* ── Press: the felt press on every control (SPEC §7) ── */
+.mp-chip:active,
+.mp-swatch:active,
+.mp-action:active,
+.mp-button:active {
+  transform: scale(0.98);
+}
+.mp-chip:active:not([aria-pressed="true"]) { border-color: var(--accent-active); color: var(--accent-active); }
+.mp-action:active { border-color: var(--accent-active); }
+
+/* ── Button: a plain bordered control ── */
+.mp-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  color: var(--fg);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+.mp-button:hover { border-color: var(--fg); }
+.mp-button:active { background: var(--accent-subtle); border-color: var(--accent-active); }
+.mp-root .mp-button:disabled { border-color: var(--border); transform: none; }
+
+/* ── Lead card: media 8 columns, text 4, on the parent grid ── */
+.mp-lead.mp-card {
+  display: grid;
+  grid-template-columns: subgrid;
+}
+.mp-lead .mp-cover { grid-column: 1 / span 8; aspect-ratio: 16 / 10; }
+.mp-card-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+.mp-lead .mp-card-text { grid-column: 9 / -1; }
+@media (max-width: 1023px) {
+  .mp-lead .mp-cover, .mp-lead .mp-card-text { grid-column: 1 / -1; }
+  .mp-lead .mp-card-text { margin-top: var(--space-4); }
+}

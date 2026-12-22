@@ -1,1 +1,40 @@
 /* Monopress. Built from tokens/ and css/ by scripts/build. Do not edit. */
+
+/* Grid: 4 · 8 · 12 columns. SPEC §5. The tokens (--grid-*) are in monopress.css. */
+
+.mp-frame {
+  width: 100%;
+  max-width: var(--grid-max);
+  margin: 0 auto;
+  padding-inline: var(--grid-margin);
+  box-sizing: border-box;
+}
+
+.mp-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+}
+
+/* Regions */
+.mp-rail       { grid-column: 1 / span 2; }
+.mp-after-rail { grid-column: 3 / -1; }
+.mp-measure    { grid-column: 3 / span 6; max-width: var(--content-max); }
+.mp-aside      { grid-column: 10 / -1; }
+
+/* Modules */
+.mp-lead     { grid-column: 1 / -1; }
+.mp-feature  { grid-column: span 6; }
+.mp-standard { grid-column: span 4; }
+.mp-brief    { grid-column: span 3; }
+.mp-line     { grid-column: 1 / -1; }
+
+@media (max-width: 1023px) {
+  .mp-measure, .mp-aside { grid-column: 3 / -1; }
+  .mp-feature, .mp-standard, .mp-brief { grid-column: span 4; }
+}
+
+@media (max-width: 639px) {
+  .mp-rail, .mp-after-rail, .mp-measure, .mp-aside,
+  .mp-feature, .mp-standard, .mp-brief { grid-column: 1 / -1; }
+}

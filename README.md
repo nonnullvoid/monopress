@@ -37,11 +37,11 @@ The default mood is **Deep Blue · Newsprint**. Any night shade can pair with an
 
 ## Get started
 
-_Coming with the first build._ It will look like this:
-
 1. **Copy** `dist/monopress.css` (and `dist/monopress-grid.css` if you want the grid) from a tagged release into your project.
 2. **Load the fonts.** They're open source (SIL Open Font License), so link them from Google Fonts or self-host them: [DM Serif Display](https://fonts.google.com/specimen/DM+Serif+Display), [DM Sans](https://fonts.google.com/specimen/DM+Sans) and [DM Mono](https://fonts.google.com/specimen/DM+Mono).
-3. **Pick a shade:** `<html data-shade="deepblue">`.
+3. **Pick a shade:** `<html class="mp-root" data-shade="deepblue">`. Leave `data-shade` off to follow the reader's system setting (Deep Blue at night, Newsprint by day).
+
+See [`examples/index.html`](examples/index.html) for every part in use. To view it, run `python3 -m http.server` in the repo and open `/examples/`.
 
 Pin a version. Copy a tagged release rather than tracking `main`.
 

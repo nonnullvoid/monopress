@@ -168,7 +168,9 @@ def build(out):
         ":root:not([data-shade]):not([data-theme])", [(k, v) for k, v, _ in shades[day_default][1]], "  "))
 
     css_dir = mp.ROOT / "css"
-    hand = sorted(p for p in css_dir.glob("*.css") if p.name != "grid.css") if css_dir.exists() else []
+    order = ["base.css", "type.css", "patterns.css"]  # anything else follows, alphabetically
+    found = [p for p in css_dir.glob("*.css") if p.name != "grid.css"] if css_dir.exists() else []
+    hand = sorted(found, key=lambda p: (order.index(p.name) if p.name in order else len(order), p.name))
     for p in hand:
         parts.append("\n/* ---- css/%s ---- */\n%s" % (p.name, p.read_text()))
 

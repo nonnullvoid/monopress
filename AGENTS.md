@@ -6,6 +6,7 @@ You are inside **monopress**, a design system: tokens, CSS and the rules for usi
 - `SPEC.md`: the rules. Read it before changing anything visual.
 - `tokens/`: the source of truth, as W3C Design Tokens (2025.10) files. Every value starts here.
 - `css/`: hand-written CSS. It uses tokens only.
+- `examples/index.html`: every part in every shade. Check visual changes here, in all four shades.
 - `dist/`: built output. Never edit it by hand. Run `scripts/build`.
 - `scripts/`: `build` writes `dist/`. `check` validates tokens, contrast, literal colours, that `dist/` is fresh, and runs `scripts/tests`. `mp_tokens.py` holds the colour maths and the functional-colour solver. `leak-scan.sh` guards against private text.
 

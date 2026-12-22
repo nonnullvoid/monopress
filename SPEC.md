@@ -209,16 +209,16 @@ Three faces from one family, the DM family by Colophon Foundry, all under the SI
 
 - **Width:** content is capped at **1440px** (`--grid-max`) and centred. Media may bleed past it.
 - **Section gaps:** 96px, or 64px on phones (`--section-gap`).
-- **Structure:** use `.frame` (the centred band) and `.grid` (the columns). Never hand-roll layouts.
+- **Structure:** use `.mp-frame` (the centred band) and `.mp-grid` (the columns). Never hand-roll layouts.
 
 **Regions on 12 columns:**
 
 | Region | Class | Columns | Use |
 |---|---|---|---|
-| Rail | `.rail` | 1–2 | Mono metadata stack (the folio rail) |
-| After rail | `.after-rail` | 3–12 | Content beside the rail |
-| Measure | `.measure` | 3–8 | Long text, ≤ 680px (`--content-max`) |
-| Aside | `.aside` | 10–12 | Side column |
+| Rail | `.mp-rail` | 1–2 | Mono metadata stack (the folio rail) |
+| After rail | `.mp-after-rail` | 3–12 | Content beside the rail |
+| Measure | `.mp-measure` | 3–8 | Long text, ≤ 680px (`--content-max`) |
+| Aside | `.mp-aside` | 10–12 | Side column |
 
 - **Tablet:** the measure and aside run from column 3 to the end.
 - **Phones:** the rail folds into one line above the heading, and every region goes full width.
@@ -227,11 +227,11 @@ Three faces from one family, the DM family by Colophon Foundry, all under the SI
 
 | Module | Class | Desktop span | Use |
 |---|---|---|---|
-| Lead | `.m-lead` | 12 (media 8 + text 4) | The newest or most important piece; one per page |
-| Feature | `.m-feature` | 6 | Two side by side |
-| Standard | `.m-standard` | 4 | Three across; the workhorse |
-| Brief | `.m-brief` | 3 | Four across, text only |
-| Line | `.m-line` | 12, one line | A dated one-liner in the rail style |
+| Lead | `.mp-lead` | 12 (media 8 + text 4) | The newest or most important piece; one per page |
+| Feature | `.mp-feature` | 6 | Two side by side |
+| Standard | `.mp-standard` | 4 | Three across; the workhorse |
+| Brief | `.mp-brief` | 3 | Four across, text only |
+| Line | `.mp-line` | 12, one line | A dated one-liner in the rail style |
 
 - **Tablet:** Feature, Standard and Brief become 4 of 8.
 - **Phones:** every module is full width.

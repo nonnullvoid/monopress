@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monopress · example</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300..600&family=DM+Serif+Display&display=swap">
+  <link rel="stylesheet" href="../dist/monopress.css">
+  <link rel="stylesheet" href="../dist/monopress-grid.css">
+  <style>
+    .ex-stack { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+    .ex-specimen > * { margin: 0 0 var(--space-4); }
+    .ex-section { margin-bottom: var(--space-8); }
+    .ex-scoped { padding: var(--space-8) 0; }
+  </style>
+</head>
+<body class="mp-root" style="margin: 0">
+
+<header class="mp-masthead">
+  <div class="mp-frame mp-masthead-inner">
+    <a class="mp-masthead-brand" href="#">Monopress</a>
+    <nav class="mp-masthead-links">
+      <a href="#type" aria-current="page">Type</a>
+      <a href="#feed">Feed</a>
+      <a href="#parts">Parts</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="mp-band mp-frame">
+    <div class="mp-grid">
+      <div class="mp-rail">
+        <p class="mp-folio mp-folio--stack"><span>No. 001</span><span>Example</span><span>0.x</span></p>
+      </div>
+      <div class="mp-after-rail">
+        <h1 class="mp-display" style="margin: 0 0 var(--space-4)">A print style, made interactive</h1>
+        <p class="mp-body" style="font-size: var(--text-lg); max-width: 34em; margin: 0">Every part of the system in one page. Switch the shade in the footer: everything follows.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="type" class="mp-band mp-frame">
+    <div class="mp-grid">
+      <div class="mp-rail"><p class="mp-folio mp-folio--stack"><span>01</span><span>Type</span></p></div>
+      <div class="mp-measure ex-specimen">
+        <p class="mp-h1">Display, 60px</p>
+        <p class="mp-h2">Heading two, 44px</p>
+        <p class="mp-h3">Heading three, 24px</p>
+        <p class="mp-h4">Heading four, 20px</p>
+        <p class="mp-body">Body, 15px. The reading voice is a quiet sans. Long text stays at about 45–75 characters a line, so the eye never loses its place on the way back.</p>
+        <p class="mp-body-sm">Small body, 13px, for supporting text.</p>
+        <p class="mp-label">Label · the metadata voice</p>
+        <p class="mp-caption">Caption, 11px.</p>
+        <p class="mp-code">scripts/build &amp;&amp; scripts/check</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="feed" class="mp-band mp-frame">
+    <div class="mp-grid mp-feed">
+      <div class="mp-line">
+        <p class="mp-folio"><span>02</span><span>Feed</span></p>
+      </div>
+      <a class="mp-card mp-lead" href="#">
+        <div class="mp-cover"><div class="mp-typo-cover"><span class="mp-typo-cover-kind">Lead</span><span class="mp-typo-cover-number">000</span></div></div>
+        <div class="mp-card-text">
+          <p class="mp-folio"><span>No. 000</span><span>Lead</span><span>Live</span></p>
+          <h3 class="mp-card-title" style="font-size: var(--text-4xl)">The lead</h3>
+          <p class="mp-card-dek">One per page: media across eight columns, text across four.</p>
+        </div>
+      </a>
+      <a class="mp-card mp-feature" href="#">
+        <div class="mp-cover"><div class="mp-typo-cover"><span class="mp-typo-cover-kind">Software</span><span class="mp-typo-cover-number">001</span></div></div>
+        <p class="mp-folio"><span>No. 001</span><span>Software</span><span>Live</span></p>
+        <h3 class="mp-card-title">A feature card</h3>
+        <p class="mp-card-dek">Two side by side. The whole card is one link; hover underlines the title.</p>
+      </a>
+      <a class="mp-card mp-feature" href="#">
+        <div class="mp-cover"><div class="mp-typo-cover"><span class="mp-typo-cover-kind">Writing</span><span class="mp-typo-cover-number">002</span></div></div>
+        <p class="mp-folio"><span>No. 002</span><span>Writing</span><span>Draft</span></p>
+        <h3 class="mp-card-title">A second feature, with a longer dek</h3>
+        <p class="mp-card-dek">Cards in a row share a top edge, so a longer dek never shifts a neighbour's cover. This one runs on a little to show it.</p>
+      </a>
+      <a class="mp-card mp-standard" href="#">
+        <div class="mp-cover"><div class="mp-typo-cover"><span class="mp-typo-cover-kind">Note</span><span class="mp-typo-cover-number">003</span></div></div>
+        <p class="mp-folio"><span>No. 003</span><span>Note</span></p>
+        <h3 class="mp-card-title">Standard</h3>
+        <p class="mp-card-dek">Three across: the workhorse.</p>
+      </a>
+      <a class="mp-card mp-standard" href="#">
+        <div class="mp-cover"><div class="mp-typo-cover"><span class="mp-typo-cover-kind">Note</span><span class="mp-typo-cover-number">004</span></div></div>
+        <p class="mp-folio"><span>No. 004</span><span>Note</span></p>
+        <h3 class="mp-card-title">Standard</h3>
+        <p class="mp-card-dek">Three across.</p>
+      </a>
+      <a class="mp-card mp-standard" href="#">
+        <div class="mp-cover"><div class="mp-typo-cover"><span class="mp-typo-cover-kind">Note</span><span class="mp-typo-cover-number">005</span></div></div>
+        <p class="mp-folio"><span>No. 005</span><span>Note</span></p>
+        <h3 class="mp-card-title">Standard</h3>
+        <p class="mp-card-dek">Three across.</p>
+      </a>
+    </div>
+  </section>
+
+  <section id="parts" class="mp-band mp-frame">
+    <div class="mp-grid">
+      <div class="mp-rail"><p class="mp-folio mp-folio--stack"><span>03</span><span>Parts</span></p></div>
+      <div class="mp-measure">
+        <div class="ex-section">
+          <p class="mp-label">Actions and buttons</p>
+          <div class="ex-stack">
+            <a class="mp-action" href="#">Read the spec</a>
+            <button class="mp-button" type="button">Button</button>
+            <button class="mp-button" type="button" disabled>Disabled</button>
+          </div>
+        </div>
+        <div class="ex-section">
+          <p class="mp-label">Chips</p>
+          <div class="ex-stack" id="chips">
+            <button class="mp-chip" type="button" aria-pressed="true">All <span class="mp-chip-count">12</span></button>
+            <button class="mp-chip" type="button" aria-pressed="false">Software <span class="mp-chip-count">5</span></button>
+            <button class="mp-chip" type="button" aria-pressed="false">Writing <span class="mp-chip-count">7</span></button>
+          </div>
+        </div>
+        <div class="ex-section">
+          <p class="mp-label">Badges · functional colour</p>
+          <div class="ex-stack">
+            <span class="mp-badge">Neutral</span>
+            <span class="mp-badge mp-badge--success">Saved</span>
+            <span class="mp-badge mp-badge--warning">Pending</span>
+            <span class="mp-badge mp-badge--destructive">Failed</span>
+          </div>
+        </div>
+        <div class="ex-section">
+          <p class="mp-label">Table</p>
+          <table class="mp-table">
+            <thead><tr><th>Item</th><th>Status</th><th class="mp-num">Count</th><th class="mp-num">Change</th></tr></thead>
+            <tbody>
+              <tr><td>Software</td><td><span class="mp-badge mp-badge--success">Live</span></td><td class="mp-num">5</td><td class="mp-num" style="color: var(--fn-success)">+12.0%</td></tr>
+              <tr><td>Writing</td><td><span class="mp-badge mp-badge--warning">Draft</span></td><td class="mp-num">17</td><td class="mp-num" style="color: var(--fn-destructive)">−3.4%</td></tr>
+              <tr><td>Notes</td><td><span class="mp-badge">Archive</span></td><td class="mp-num">108</td><td class="mp-num">0.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <aside class="mp-aside">
+        <dl class="mp-facts">
+          <dt>Version</dt><dd>0.x</dd>
+          <dt>Licence</dt><dd>MIT</dd>
+          <dt>Type</dt><dd>DM Serif Display, DM Sans, DM Mono</dd>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <section class="mp-band">
+    <div data-shade="black" class="ex-scoped">
+      <div class="mp-frame mp-grid">
+        <div class="mp-rail"><p class="mp-folio mp-folio--stack"><span>04</span><span>Scoped</span></p></div>
+        <div class="mp-measure">
+          <h2 class="mp-h2" style="margin: 0 0 var(--space-3)">A section on different paper</h2>
+          <p class="mp-body" style="margin: 0 0 var(--space-4)">This band carries <span class="mp-code">data-shade="black"</span>, the way a magazine runs one section on different paper.</p>
+          <span class="mp-badge mp-badge--success">Saved</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="mp-colophon">
+  <div class="mp-frame mp-colophon-inner">
+    <span class="mp-label">Monopress · example page</span>
+    <div class="mp-switcher" role="group" aria-label="Shade">
+      <button class="mp-swatch" type="button" data-shade="deepblue" aria-label="Deep Blue">A</button>
+      <button class="mp-swatch" type="button" data-shade="newsprint" aria-label="Newsprint">A</button>
+      <button class="mp-swatch" type="button" data-shade="black" aria-label="Black">A</button>
+      <button class="mp-swatch" type="button" data-shade="white" aria-label="White">A</button>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const root = document.documentElement;
+  const swatches = document.querySelectorAll('.mp-swatch');
+  function setShade(name) {
+    if (name) root.dataset.shade = name; else delete root.dataset.shade;
+    swatches.forEach(s => s.setAttribute('aria-pressed', String(s.dataset.shade === name)));
+  }
+  swatches.forEach(s => s.addEventListener('click', () => setShade(s.dataset.shade)));
+  setShade(new URLSearchParams(location.search).get('shade'));
+  document.querySelectorAll('#chips .mp-chip').forEach(c => c.addEventListener('click', () => {
+    document.querySelectorAll('#chips .mp-chip').forEach(o => o.setAttribute('aria-pressed', String(o === c)));
+  }));
+</script>
+</body>
+</html>
