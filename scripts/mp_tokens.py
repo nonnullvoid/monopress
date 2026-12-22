@@ -171,12 +171,25 @@ def max_chroma(L, H, want):
     return lo
 
 
-def solve_functional(hue, chroma, bg, night):
-    """Find the role colour nearest the middle of the ramp that still reads.
+def fn_spec(spec):
+    """A functional role's token as (hue, chroma, contrast target or None).
 
-    Walk lightness from the paper's end toward the ink's end and take the first
-    colour whose text meets FN_MIN_CONTRAST against --bg and against its own
-    -subtle tint. Returns (hex, subtle hex, line hex, chroma used).
+    No target: a status role, used as text, so it meets FN_MIN_CONTRAST on --bg and on its own
+    -subtle tint. A target: a category role, used for marks (lines, dots, fills) beside text in the
+    ink colours, so it meets only that ratio against --bg (3 is WCAG's minimum for graphics). Each
+    category has its own target, so the four sit at different lightnesses and stay apart.
+    """
+    t = spec.get("contrast")
+    return spec["hue"]["$value"], spec["chroma"]["$value"], (t["$value"] if t else None)
+
+
+def solve_functional(hue, chroma, bg, night, target=None):
+    """Find the role colour nearest the paper that still reads.
+
+    Walk lightness from the paper's end toward the ink's end and take the first colour that meets
+    the role's contrast: for a status role (target None), FN_MIN_CONTRAST against --bg and against
+    its own -subtle tint; for a category role, target against --bg. Returns (hex, subtle hex,
+    line hex, chroma used).
     """
     steps = [i / 1000 for i in range(1001)]
     if not night:
@@ -185,9 +198,66 @@ def solve_functional(hue, chroma, bg, night):
         c = max_chroma(L, hue, chroma)
         h = oklch_to_hex(L, c, hue)
         subtle = mix(bg, h, FN_SUBTLE_MIX)
-        if contrast(h, bg) >= FN_MIN_CONTRAST and contrast(h, subtle) >= FN_MIN_CONTRAST:
+        if target is None:
+            ok = contrast(h, bg) >= FN_MIN_CONTRAST and contrast(h, subtle) >= FN_MIN_CONTRAST
+        else:
+            ok = contrast(h, bg) >= target
+        if ok:
             return h, subtle, mix(bg, h, FN_LINE_MIX), c
     raise ValueError("no legible colour for hue %s on %s" % (hue, bg))
+
+
+# ---------------------------------------------------------------- category separation
+
+# Chart colours have to stay apart for everyone, not just meet contrast. These follow common
+# data-viz practice: OKLab deltaE x100 between neighbouring categories (cat-1/cat-2, cat-2/cat-3 ...)
+# of at least CAT_MIN_DE with normal vision, and CAT_MIN_CVD under simulated protanopia and
+# deuteranopia (Machado, Oliveira and Fernandes 2009, severity 1); and chroma of at least
+# CAT_MIN_CHROMA, below which a colour reads as grey. scripts/check holds the stock shades to them.
+CAT_MIN_DE = 15.0
+CAT_MIN_CVD = 8.0
+CAT_MIN_CHROMA = 0.10
+MACHADO = {
+    "protan": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998)),
+    "deutan": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881)),
+}
+
+
+def _oklab_of_linear(r, g, b):
+    l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b
+    m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
+    s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b
+    l, m, s = (math.copysign(abs(x) ** (1 / 3), x) for x in (l, m, s))
+    return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
+
+
+def separation(h1, h2, kind=None):
+    """OKLab deltaE x100 between two hex colours, as seen normally or with kind 'protan'/'deutan'."""
+    def lab(h):
+        lin = [_to_linear(c) for c in hex_to_rgb(h)]
+        if kind:
+            lin = [sum(MACHADO[kind][i][j] * lin[j] for j in range(3)) for i in range(3)]
+            lin = [_to_linear(_to_gamma(max(0.0, min(1.0, c)))) for c in lin]  # clamp to sRGB, as a screen would
+        return _oklab_of_linear(*lin)
+    return 100 * math.dist(lab(h1), lab(h2))
+
+
+def category_problems(colours):
+    """What keeps an ordered list of category colours from working in a chart, as messages."""
+    out = []
+    for h in colours:
+        if hex_to_oklch(h)[1] < CAT_MIN_CHROMA:
+            out.append("%s reads as grey (chroma %.3f)" % (h, hex_to_oklch(h)[1]))
+    for a, b in zip(colours, colours[1:]):
+        d = separation(a, b)
+        if d < CAT_MIN_DE:
+            out.append("%s and %s are %.1f apart, need %.0f" % (a, b, d, CAT_MIN_DE))
+        cvd = min(separation(a, b, "protan"), separation(a, b, "deutan"))
+        if cvd < CAT_MIN_CVD:
+            out.append("%s and %s are %.1f apart with colour blindness, need %.0f" % (a, b, cvd, CAT_MIN_CVD))
+    return out
 
 
 # ---------------------------------------------------------------- contrast pairs

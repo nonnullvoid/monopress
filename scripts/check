@@ -56,6 +56,7 @@ def check_tokens():
 
 # The pairs and minimums live in mp_tokens.CONTRAST_PAIRS, shared with the shade generator.
 PAIRS = mp.CONTRAST_PAIRS
+FN = {k: v for k, v in mp.load_core()["fn"].items() if not k.startswith("$")}
 
 
 def check_contrast(built):
@@ -65,12 +66,16 @@ def check_contrast(built):
             c = mp.contrast(tok[fg], tok[bg])
             if c < need:
                 fail("contrast: %s --%s on --%s is %.2f:1, needs %.1f" % (name, fg, bg, c, need))
-        for k in tok:
-            if k.startswith("fn-") and not k.endswith(("-subtle", "-line")):
-                for bg in ("bg", k + "-subtle"):
-                    c = mp.contrast(tok[k], tok[bg])
-                    if c < mp.FN_MIN_CONTRAST:
-                        fail("contrast: %s --%s on --%s is %.2f:1" % (name, k, bg, c))
+        for role, spec in FN.items():
+            k = "fn-" + role
+            target = mp.fn_spec(spec)[2]
+            for bg in (("bg",) if target else ("bg", k + "-subtle")):
+                c = mp.contrast(tok[k], tok[bg])
+                if c < (target or mp.FN_MIN_CONTRAST):
+                    fail("contrast: %s --%s on --%s is %.2f:1" % (name, k, bg, c))
+        cats = [tok["fn-" + r] for r in FN if r.startswith("cat-")]
+        for problem in mp.category_problems(cats):
+            fail("categories: %s: %s" % (name, problem))
 
 
 # ---------------------------------------------------------------- 3. literals

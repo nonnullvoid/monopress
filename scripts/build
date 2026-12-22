@@ -124,7 +124,7 @@ def shade_values(name, core, doc=None):
     for role, spec in core["fn"].items():
         if role.startswith("$"):
             continue
-        h, subtle, line, _ = mp.solve_functional(spec["hue"]["$value"], spec["chroma"]["$value"], bg, night)
+        h, subtle, line, _ = mp.solve_functional(*mp.fn_spec(spec)[:2], bg, night, target=mp.fn_spec(spec)[2])
         rows += [("fn-" + role, h, h), ("fn-%s-subtle" % role, subtle, subtle), ("fn-%s-line" % role, line, line)]
     return doc, rows
 
@@ -214,7 +214,7 @@ def generator_data(core):
         "fnMinContrast": mp.FN_MIN_CONTRAST,
         "fnSubtleMix": mp.FN_SUBTLE_MIX,
         "fnLineMix": mp.FN_LINE_MIX,
-        "functional": {k: {"hue": v["hue"]["$value"], "chroma": v["chroma"]["$value"]}
+        "functional": {k: dict(zip(("hue", "chroma", "contrast"), mp.fn_spec(v)))
                        for k, v in core["fn"].items() if not k.startswith("$")},
         "gen": {"lightness": mp.GEN_LIGHTNESS, "chromaShape": mp.GEN_CHROMA_SHAPE, "hi": list(mp.GEN_HI),
                 "tintMin": mp.GEN_TINT_MIN, "nudge": mp.GEN_NUDGE},

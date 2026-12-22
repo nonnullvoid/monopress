@@ -3,12 +3,13 @@
    (style="--from: 20%; --to: 60%"), never as colours. */
 
 /* ── Category colour: one class sets --cat for the parts below (SPEC §3.5) ──
-   A dot, a legend swatch, a meter fill or a badge picks up the category it sits in. */
+   A dot, a legend swatch, a meter fill or a badge picks up the category it sits in. Category colours
+   are for marks, not text: a category badge keeps ink text on the category's tint and border. */
 .mp-cat-1 { --cat: var(--fn-cat-1); --cat-subtle: var(--fn-cat-1-subtle); --cat-line: var(--fn-cat-1-line); }
 .mp-cat-2 { --cat: var(--fn-cat-2); --cat-subtle: var(--fn-cat-2-subtle); --cat-line: var(--fn-cat-2-line); }
 .mp-cat-3 { --cat: var(--fn-cat-3); --cat-subtle: var(--fn-cat-3-subtle); --cat-line: var(--fn-cat-3-line); }
 .mp-cat-4 { --cat: var(--fn-cat-4); --cat-subtle: var(--fn-cat-4-subtle); --cat-line: var(--fn-cat-4-line); }
-.mp-badge[class*="mp-cat-"] { --badge-fg: var(--cat); --badge-bg: var(--cat-subtle); --badge-line: var(--cat-line); }
+.mp-badge[class*="mp-cat-"] { --badge-fg: var(--fg); --badge-bg: var(--cat-subtle); --badge-line: var(--cat-line); }
 
 .mp-dot {
   display: inline-block;

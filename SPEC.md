@@ -130,11 +130,13 @@ It's never allowed for hierarchy, decoration or navigation.
 - **They're tuned per shade,** so the role stays legible in every shade.
 - **Built-in roles:**
   - **Status:** `success`, `warning` and `destructive`.
-  - **Categories:** `cat-1` … `cat-4` (blue, teal, violet, magenta). They're for things that need telling apart but have no order or rank: chart series, account types, tags. Their hues are chosen to stay apart from each other and from the status roles in every shade, after contrast solving. Use them in order, and pair each with a label.
+  - **Categories:** `cat-1` … `cat-4` (plum, blue, sky, orange). They're for things that need telling apart but have no order or rank: chart series, account types, tags. Use them in order, and pair each with a label.
 - **Custom roles:** a product adds its own, such as `--fn-gain` or `--fn-loss`, or a fifth category.
 
 **Rules:**
-- **Contrast:** `--fn-<role>` meets 4.5:1 against `--bg`, and against its own `-subtle` tint, in every shade (WCAG AA for text). The build solves each role's lightness to meet this, and `scripts/check` enforces it.
+- **Contrast, status roles:** `--fn-<role>` is used as text, so it meets 4.5:1 against `--bg`, and against its own `-subtle` tint, in every shade (WCAG AA for text). The build solves each role's lightness to meet this, and `scripts/check` enforces it.
+- **Contrast, category roles:** a category colours marks (lines, dots, fills, swatches), and the text beside it stays in the ink colours. So it meets 3:1 against `--bg` (WCAG's minimum for graphics), never less. Each category has its own target (`contrast` in `functional.tokens`), so the four sit at different lightnesses.
+- **Categories stay apart:** neighbouring categories (`cat-1` and `cat-2`, `cat-2` and `cat-3` …) are at least 15 apart (OKLab ΔE ×100) with normal vision, and at least 8 apart under simulated protanopia and deuteranopia. Each has chroma of at least 0.10, so none reads as grey. `scripts/check` holds every shade to this. Hue alone can't do it, which is why the lightness differs.
 - **Never colour alone:** colour is never the only signal. Pair it with a label, an icon or a position.
 - **Restraint:**
   - Functional colour sits inside charts, tags, badges and status text.

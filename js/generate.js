@@ -94,14 +94,19 @@ export function maxChroma(L, H, want) {
   return lo;
 }
 
-// A functional role's colour on this paper: [hex, subtle, line, chroma].
-export function solveFunctional(hue, chroma, bg, night) {
+// A functional role's colour on this paper: [hex, subtle, line, chroma]. With no target it's a status
+// role, legible as text on the paper and on its own tint; with one, a category role for marks, which
+// meets that ratio against the paper (mp_tokens.solve_functional).
+export function solveFunctional(hue, chroma, bg, night, target = null) {
   for (let i = 0; i <= 1000; i++) {
     const L = (night ? i : 1000 - i) / 1000;
     const c = maxChroma(L, hue, chroma);
     const h = oklchToHex(L, c, hue);
     const subtle = mix(bg, h, DATA.fnSubtleMix);
-    if (contrast(h, bg) >= DATA.fnMinContrast && contrast(h, subtle) >= DATA.fnMinContrast) {
+    const ok = target == null
+      ? contrast(h, bg) >= DATA.fnMinContrast && contrast(h, subtle) >= DATA.fnMinContrast
+      : contrast(h, bg) >= target
+    if (ok) {
       return [h, subtle, mix(bg, h, DATA.fnLineMix), c];
     }
   }
@@ -202,7 +207,7 @@ export function shadeVars(doc) {
   const bg = ramp[stepOf(doc.role.bg)];
   const night = doc.$extensions[DATA.ext].mode === "night";
   for (const [role, spec] of Object.entries(DATA.functional)) {
-    const [h, subtle, line] = solveFunctional(spec.hue, spec.chroma, bg, night);
+    const [h, subtle, line] = solveFunctional(spec.hue, spec.chroma, bg, night, spec.contrast);
     rows.push([`fn-${role}`, h], [`fn-${role}-subtle`, subtle], [`fn-${role}-line`, line]);
   }
   return rows;

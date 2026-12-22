@@ -97,7 +97,18 @@ class Generator(unittest.TestCase):
                         continue  # the functional solver is slow; sample its extremes
                     bg = hx[self.ref_step(doc, "bg")]
                     for spec in (v for k, v in fn.items() if not k.startswith("$")):
-                        mp.solve_functional(spec["hue"]["$value"], spec["chroma"]["$value"], bg, mode == "night")
+                        mp.solve_functional(*mp.fn_spec(spec)[:2], bg, mode == "night", target=mp.fn_spec(spec)[2])
+
+    def test_categories_stay_apart(self):
+        # The 0.4.0 set (all at 4.5:1, so one lightness) must fail; every stock shade's set must pass.
+        self.assertTrue(mp.category_problems(["#3162b4", "#006e7c", "#824ea4", "#a24175"]))
+        fn = {k: v for k, v in mp.load_core()["fn"].items() if k.startswith("cat-")}
+        for mode, strength, hue in (("night", 0.13, 260), ("day", 0.09, 65), ("night", 0, 0), ("day", 0.3, 140)):
+            doc = mp.generate_shade(hue, strength, mode)
+            bg = self.hexes(doc)[self.ref_step(doc, "bg")]
+            cats = [mp.solve_functional(*mp.fn_spec(s)[:2], bg, mode == "night", target=mp.fn_spec(s)[2])[0]
+                    for s in fn.values()]
+            self.assertEqual(mp.category_problems(cats), [], (mode, strength, hue))
 
     def test_stored_hex_matches_oklch(self):
         # scripts/check holds every token file to this; a generated file must pass it too.

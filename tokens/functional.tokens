@@ -1,5 +1,5 @@
 {
-  "$description": "Functional colour roles (SPEC §3.5): three for status, and cat-1…cat-4 for categories such as chart series and account types. A role is a hue, not a swatch: the build solves its lightness in each shade so --fn-<role> meets 4.5:1 against --bg, and derives -subtle and -line from it. Hue is an OKLCH angle; chroma is the target OKLCH chroma, reduced if a shade can't reach it in sRGB.",
+  "$description": "Functional colour roles (SPEC §3.5). A role is a hue, not a swatch: the build solves its lightness in each shade. Status roles (success, warning, destructive) are used as text, so --fn-<role> meets 4.5:1 against --bg and its own -subtle tint. Category roles (cat-1…cat-4) colour marks in charts and keys, next to text in the ink colours, so each meets its own `contrast` target against --bg (3:1 at least); the targets differ so the four sit at different lightnesses and stay apart, with colour blindness too. Hue is an OKLCH angle; chroma is the target OKLCH chroma, reduced if a shade can't reach it in sRGB.",
   "fn": {
     "$type": "number",
     "success": {
@@ -15,20 +15,24 @@
       "chroma": {"$value": 0.17}
     },
     "cat-1": {
-      "hue": {"$value": 260},
-      "chroma": {"$value": 0.14}
+      "hue": {"$value": 330},
+      "chroma": {"$value": 0.16},
+      "contrast": {"$value": 5.5}
     },
     "cat-2": {
-      "hue": {"$value": 210},
-      "chroma": {"$value": 0.14}
+      "hue": {"$value": 270},
+      "chroma": {"$value": 0.16},
+      "contrast": {"$value": 3.0}
     },
     "cat-3": {
-      "hue": {"$value": 310},
-      "chroma": {"$value": 0.14}
+      "hue": {"$value": 240},
+      "chroma": {"$value": 0.16},
+      "contrast": {"$value": 6.5}
     },
     "cat-4": {
-      "hue": {"$value": 350},
-      "chroma": {"$value": 0.14}
+      "hue": {"$value": 45},
+      "chroma": {"$value": 0.16},
+      "contrast": {"$value": 3.0}
     }
   }
 }
