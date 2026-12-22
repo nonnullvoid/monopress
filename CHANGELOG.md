@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 - `.mp-field` keeps its label, control and hint together at the top when a grid stretches it, so fields side by side line up.
+- The lead card's cover and text sit on the grid's columns again: the card's own gap had replaced the gutter in its subgrid.
 
 ## [0.2.0] - 2026-12-21
 
