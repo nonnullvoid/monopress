@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Check the repo. Exits non-zero on any failure.
+
+  1. tokens    every reference resolves; every colour's OKLCH matches its hex
+  2. contrast  text roles and functional colours are legible in every shade
+  3. literals  no literal colour in css/ (or anywhere outside tokens/shades/ and dist/)
+               unless it carries /* mp-literal: reason, link */ and is in LITERALS.md
+  4. dist      dist/ is what scripts/build makes right now
+  5. tests     the unit tests in scripts/tests pass
+"""
+
+import filecmp
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mp_tokens as mp  # noqa: E402
+
+failures, notes = [], []
+
+
+def fail(msg):
+    failures.append(msg)
+
+
+# ---------------------------------------------------------------- 1. tokens
+
+
+def check_tokens():
+    for name in mp.shade_names():
+        doc = mp.load_shade(name)
+        for path, t, typ in mp.walk(doc):
+            v = t["$value"]
+            if typ == "color" and isinstance(v, dict):
+                L, C, H = v["components"]
+                got = mp.oklch_to_hex(L, C, 0 if H == "none" else H)
+                if got != v["hex"]:
+                    fail("tokens: %s %s: OKLCH gives %s, hex says %s" % (name, ".".join(path), got, v["hex"]))
+            refs = [v] if isinstance(v, str) else [x for x in (v.values() if isinstance(v, dict) else []) if isinstance(x, str)]
+            for r in refs:
+                if mp.REF.match(r):
+                    try:
+                        mp.resolve_ref(doc, r)
+                    except KeyError:
+                        fail("tokens: %s %s: %s doesn't resolve" % (name, ".".join(path), r))
+
+
+# ---------------------------------------------------------------- 2. contrast
+
+# (foreground, background, minimum). 4.5 is WCAG AA for body text; 3 is AA for large
+# text and UI parts. --fg-3 is metadata and placeholder text: held to 3, reported.
+PAIRS = [
+    ("fg", "bg", 4.5), ("fg", "surface", 4.5), ("fg", "surface-raised", 4.5),
+    ("fg-2", "bg", 4.5), ("fg-2", "surface", 4.5),
+    ("fg-3", "bg", 3.0),
+    ("fg-inverse", "accent", 4.5),
+    ("accent", "bg", 3.0),
+]
+
+
+def check_contrast(built):
+    for name in mp.shade_names():
+        tok = built[name]
+        for fg, bg, need in PAIRS:
+            c = mp.contrast(tok[fg], tok[bg])
+            if c < need:
+                fail("contrast: %s --%s on --%s is %.2f:1, needs %.1f" % (name, fg, bg, c, need))
+        for k in tok:
+            if k.startswith("fn-") and not k.endswith(("-subtle", "-line")):
+                for bg in ("bg", k + "-subtle"):
+                    c = mp.contrast(tok[k], tok[bg])
+                    if c < mp.FN_MIN_CONTRAST:
+                        fail("contrast: %s --%s on --%s is %.2f:1" % (name, k, bg, c))
+
+
+# ---------------------------------------------------------------- 3. literals
+
+COLOUR = re.compile(
+    r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(", re.I)
+NAMED = re.compile(
+    r":\s*[^;{}]*\b(black|white|red|green|blue|gray|grey|silver|orange|yellow|purple|pink|brown|navy)\b", re.I)
+EXEMPT_DIRS = {"tokens", "dist", ".git", "scripts"}
+
+
+def styles_only(html):
+    """Blank out everything in an HTML file except <style> blocks and style="" attributes,
+    keeping line numbers."""
+    keep = [False] * len(html)
+    for m in re.finditer(r"<style[^>]*>(.*?)</style>|style=\"([^\"]*)\"", html, re.S):
+        g = 1 if m.group(1) is not None else 2
+        for i in range(m.start(g), m.end(g)):
+            keep[i] = True
+    return "".join(c if keep[i] or c == "\n" else " " for i, c in enumerate(html))
+
+
+def check_literals():
+    listed = (mp.ROOT / "LITERALS.md").read_text() if (mp.ROOT / "LITERALS.md").exists() else ""
+    for p in sorted(mp.ROOT.rglob("*")):
+        rel = p.relative_to(mp.ROOT)
+        if not p.is_file() or rel.parts[0] in EXEMPT_DIRS or p.suffix not in (".css", ".html"):
+            continue
+        text = p.read_text()
+        if p.suffix == ".html":
+            text = styles_only(text)
+        for i, line in enumerate(text.splitlines(), 1):
+            code = re.sub(r"/\*.*?\*/", "", line)
+            if COLOUR.search(code) or NAMED.search(code):
+                where = "%s:%d" % (rel, i)
+                if "mp-literal:" in line and where in listed:
+                    notes.append("literal allowed: " + where)
+                else:
+                    fail("literal colour: %s: %s" % (where, line.strip()))
+
+
+# ---------------------------------------------------------------- 4. dist
+
+
+def check_dist():
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run([sys.executable, str(mp.ROOT / "scripts" / "build"), "--out", tmp],
+                       check=True, capture_output=True)
+        for f in sorted(Path(tmp).iterdir()):
+            have = mp.ROOT / "dist" / f.name
+            if not have.exists() or not filecmp.cmp(f, have, shallow=False):
+                fail("dist: dist/%s is stale. Run scripts/build." % f.name)
+
+
+def main():
+    check_tokens()
+    built = {n: s["tokens"] for n, s in json.loads((mp.ROOT / "dist" / "tokens.json").read_text())["shades"].items()} \
+        if (mp.ROOT / "dist" / "tokens.json").exists() else None
+    check_dist()
+    if built:
+        check_contrast(built)
+    check_literals()
+    t = subprocess.run([sys.executable, "-m", "unittest", "discover", "-q", "-s", str(mp.ROOT / "scripts" / "tests")],
+                       capture_output=True, text=True)
+    if t.returncode:
+        fail("tests: failing\n" + t.stderr)
+    for n in notes:
+        print(n)
+    if failures:
+        print("check: %d problem(s)" % len(failures), file=sys.stderr)
+        for f in failures:
+            print("  " + f, file=sys.stderr)
+        sys.exit(1)
+    print("check: all clear")
+
+
+if __name__ == "__main__":
+    main()

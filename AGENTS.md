@@ -7,7 +7,7 @@ You are inside **monopress**, a design system: tokens, CSS and the rules for usi
 - `tokens/`: the source of truth, as W3C Design Tokens (2025.10) files. Every value starts here.
 - `css/`: hand-written CSS. It uses tokens only.
 - `dist/`: built output. Never edit it by hand. Run `scripts/build`.
-- `scripts/`: `build` writes `dist/`. `check` lints and tests the build. `leak-scan.sh` guards against private text.
+- `scripts/`: `build` writes `dist/`. `check` validates tokens, contrast, literal colours, that `dist/` is fresh, and runs `scripts/tests`. `mp_tokens.py` holds the colour maths and the functional-colour solver. `leak-scan.sh` guards against private text.
 
 **Rules that matter most:**
 - **No literal colours** outside a shade's ramp in `tokens/shades/`. Anything else is a role or derived from the ramp (SPEC §3.3). `scripts/check` fails on a literal colour.

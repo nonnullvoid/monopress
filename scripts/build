@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Build dist/ from tokens/ and css/.
+
+  scripts/build            write dist/
+  scripts/build --out DIR  write somewhere else (scripts/check uses this)
+
+Writes:
+  dist/monopress.css       tokens, every shade, then css/*.css except grid.css
+  dist/monopress-grid.css  css/grid.css (the grid's tokens are in monopress.css)
+  dist/tokens.json         every token resolved, per shade
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mp_tokens as mp  # noqa: E402
+
+HEADER = "/* Monopress. Built from tokens/ and css/ by scripts/build. Do not edit. */\n"
+
+# Old names kept working through 0.x (CHANGELOG lists them).
+SHADE_ALIASES = {"deepblue": ["deep-blue"]}
+
+BEZIER_KEYWORDS = {
+    (0.25, 0.1, 0.25, 1): "ease",
+    (0, 0, 0.58, 1): "ease-out",
+    (0.42, 0, 1, 1): "ease-in",
+    (0.42, 0, 0.58, 1): "ease-in-out",
+    (0, 0, 1, 1): "linear",
+}
+
+
+def css_dim(v):
+    return "%g%s" % (v["value"], v["unit"])
+
+
+def css_family(names):
+    return ", ".join("'%s'" % n if " " in n else n for n in names)
+
+
+def css_transition(v):
+    tf = tuple(v["timingFunction"])
+    ease = BEZIER_KEYWORDS.get(tf, "cubic-bezier(%s)" % ", ".join("%g" % x for x in tf))
+    out = "%s %s" % (css_dim(v["duration"]), ease)
+    return out + (" " + css_dim(v["delay"]) if v["delay"]["value"] else "")
+
+
+# ---------------------------------------------------------------- base
+
+
+def base_vars(core):
+    """(name, value) pairs for :root, plus the grid's per-width overrides."""
+    out = []
+    for k, t in core["font"]["family"].items():
+        if not k.startswith("$"):
+            out.append(("font-" + k, css_family(t["$value"])))
+    for path, t, _ in mp.walk(core["text"]):
+        out.append(("text-" + path[0], css_dim(t["$value"])))
+    for path, t, _ in mp.walk(core["font"]["weight"]):
+        out.append(("weight-" + path[0], "%g" % t["$value"]))
+    for path, t, _ in mp.walk(core["leading"]):
+        out.append(("leading-" + path[0], "%g" % t["$value"]))
+    unit = core["tracking"]["$extensions"][mp.EXT]["unit"]
+    for path, t, _ in mp.walk(core["tracking"]):
+        out.append(("tracking-" + path[0], "%g%s" % (t["$value"], unit)))
+    for group in ("space", "radius"):
+        for path, t, _ in mp.walk(core[group]):
+            out.append(("%s-%s" % (group, path[0]), css_dim(t["$value"])))
+    for path, t, _ in mp.walk(core["transition"]):
+        out.append(("transition-" + path[0], css_transition(t["$value"])))
+    for path, t, _ in mp.walk(core["layout"]):
+        out.append((path[0], css_dim(t["$value"])))
+
+    def grid(width):
+        g = core["grid"][width]
+        return [
+            ("grid-cols", "%g" % g["cols"]["$value"]),
+            ("grid-gutter", css_dim(g["gutter"]["$value"])),
+            ("grid-margin", css_dim(g["margin"]["$value"])),
+            ("section-gap", css_dim(g["section-gap"]["$value"])),
+        ]
+
+    media = core["grid"]["$extensions"][mp.EXT]["media"]
+    return out + grid("desktop"), [(media[w], grid(w)) for w in ("tablet", "phone")]
+
+
+# ---------------------------------------------------------------- shades
+
+
+def shade_values(name, core):
+    """Resolve one shade: ramp, roles and functional roles, as ordered (name, css, hex) rows.
+
+    hex is the opaque colour where there is one (None for shadows); css is what goes in the file.
+    """
+    doc = mp.load_shade(name)
+    rows = []
+    ramp = {}
+    for path, t, _ in mp.walk(doc["scale"]):
+        ramp[path[0]] = t["$value"]["hex"]
+        rows.append(("scale-" + path[0], t["$value"]["hex"], t["$value"]["hex"]))
+    for path, t, typ in mp.walk(doc["role"], ()):
+        role = path[0]
+        a = mp.alpha_of(t)
+        if typ == "shadow":
+            v = t["$value"]
+            col = mp.resolve_ref(doc, v["color"])["hex"]
+            css = "%s %s %s %s %s" % (
+                css_dim(v["offsetX"]), css_dim(v["offsetY"]), css_dim(v["blur"]),
+                css_dim(v["spread"]), mp.rgba(col, a))
+            rows.append((role, css, None))
+            continue
+        step = mp.REF.match(t["$value"]).group(1).split(".")[1]
+        hexv = ramp[step]
+        if a is None:
+            rows.append((role, "var(--scale-%s)" % step, hexv))
+        else:
+            rows.append((role, mp.rgba(hexv, a), None))
+    bg = dict((r[0], r[2]) for r in rows)["bg"]
+    night = doc["$extensions"][mp.EXT]["mode"] == "night"
+    for role, spec in core["fn"].items():
+        if role.startswith("$"):
+            continue
+        h, subtle, line, _ = mp.solve_functional(spec["hue"]["$value"], spec["chroma"]["$value"], bg, night)
+        rows += [("fn-" + role, h, h), ("fn-%s-subtle" % role, subtle, subtle), ("fn-%s-line" % role, line, line)]
+    return doc, rows
+
+
+def shade_selector(name):
+    names = [name] + SHADE_ALIASES.get(name, [])
+    return ",\n".join('[data-shade="%s"], [data-theme="%s"]' % (n, n) for n in names)
+
+
+def block(selector, pairs, indent=""):
+    body = "\n".join("%s  --%s: %s;" % (indent, k, v) for k, v in pairs)
+    return "%s%s {\n%s\n%s}\n" % (indent, selector, body, indent)
+
+
+def default_day(names, shades):
+    days = [n for n in names if shades[n][0]["$extensions"][mp.EXT]["mode"] == "day"]
+    return days[0]
+
+
+# ---------------------------------------------------------------- output
+
+
+def build(out):
+    core = mp.load_core()
+    root_vars, grid_media = base_vars(core)
+    names = mp.shade_names()
+    shades = {n: shade_values(n, core) for n in names}
+    night_default, day_default = mp.default_shade(), default_day(names, shades)
+
+    parts = [HEADER, "\n/* Base: type, space, shape, motion, layout. */\n", block(":root", root_vars)]
+    for media, pairs in grid_media:
+        parts.append("\n@media %s {\n%s}\n" % (media, block(":root", pairs, "  ")))
+    for n in names:
+        doc, rows = shades[n]
+        parts.append("\n/* %s */\n" % doc["$description"])
+        parts.append(block(shade_selector(n), [(k, v) for k, v, _ in rows]))
+    # No shade chosen: the default mood, following the reader's system setting.
+    parts.append("\n/* No shade set: the default mood, %s by night and %s by day. */\n"
+                 % (shades[night_default][0]["$extensions"][mp.EXT]["name"],
+                    shades[day_default][0]["$extensions"][mp.EXT]["name"]))
+    parts.append(block(":root:not([data-shade]):not([data-theme])", [(k, v) for k, v, _ in shades[night_default][1]]))
+    parts.append("\n@media (prefers-color-scheme: light) {\n%s}\n" % block(
+        ":root:not([data-shade]):not([data-theme])", [(k, v) for k, v, _ in shades[day_default][1]], "  "))
+
+    css_dir = mp.ROOT / "css"
+    hand = sorted(p for p in css_dir.glob("*.css") if p.name != "grid.css") if css_dir.exists() else []
+    for p in hand:
+        parts.append("\n/* ---- css/%s ---- */\n%s" % (p.name, p.read_text()))
+
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "monopress.css").write_text("".join(parts))
+    grid = css_dir / "grid.css"
+    (out / "monopress-grid.css").write_text(HEADER + (("\n" + grid.read_text()) if grid.exists() else ""))
+
+    flat = {
+        "base": dict(root_vars),
+        "grid": {m: dict(p) for m, p in grid_media},
+        "default": {"night": night_default, "day": day_default},
+        "shades": {
+            n: {
+                "name": shades[n][0]["$extensions"][mp.EXT]["name"],
+                "mode": shades[n][0]["$extensions"][mp.EXT]["mode"],
+                "tokens": {k: (h if h else v) for k, v, h in shades[n][1]},
+            }
+            for n in names
+        },
+    }
+    (out / "tokens.json").write_text(json.dumps(flat, indent=2) + "\n")
+    return shades
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", type=Path, default=mp.ROOT / "dist")
+    args = ap.parse_args()
+    build(args.out)
+    print("build: wrote %s" % args.out)
+
+
+if __name__ == "__main__":
+    main()
