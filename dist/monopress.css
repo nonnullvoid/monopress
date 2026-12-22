@@ -146,7 +146,7 @@
   --border-strong: var(--scale-3);
   --fg: var(--scale-10);
   --fg-2: var(--scale-7);
-  --fg-3: var(--scale-5);
+  --fg-3: var(--scale-6);
   --fg-disabled: var(--scale-4);
   --fg-inverse: var(--scale-0);
   --accent: var(--scale-9);
@@ -237,7 +237,7 @@
   --border-strong: var(--scale-3);
   --fg: var(--scale-10);
   --fg-2: var(--scale-7);
-  --fg-3: var(--scale-5);
+  --fg-3: var(--scale-6);
   --fg-disabled: var(--scale-4);
   --fg-inverse: var(--scale-0);
   --accent: var(--scale-9);
@@ -328,7 +328,7 @@
     --border-strong: var(--scale-3);
     --fg: var(--scale-10);
     --fg-2: var(--scale-7);
-    --fg-3: var(--scale-5);
+    --fg-3: var(--scale-6);
     --fg-disabled: var(--scale-4);
     --fg-inverse: var(--scale-0);
     --accent: var(--scale-9);

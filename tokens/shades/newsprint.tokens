@@ -55,7 +55,7 @@
     "border-strong": {"$value": "{scale.3}"},
     "fg": {"$value": "{scale.10}"},
     "fg-2": {"$value": "{scale.7}"},
-    "fg-3": {"$value": "{scale.5}"},
+    "fg-3": {"$value": "{scale.6}"},
     "fg-disabled": {"$value": "{scale.4}"},
     "fg-inverse": {"$value": "{scale.0}"},
     "accent": {"$value": "{scale.9}"},

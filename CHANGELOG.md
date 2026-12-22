@@ -12,6 +12,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Functional colours are solved per shade from each role's hue: `--fn-<role>` meets 4.5:1 against `--bg` and against its own `-subtle` tint.
 - `scripts/check`: tokens, contrast, literal colours, fresh `dist/`, unit tests.
 
+### Changed
+- `--fg-3` in Newsprint and White moves from step 5 to step 6, so small metadata text meets 4.5:1 (it was about 3:1).
+
 ### Deprecated
 - `data-theme` (use `data-shade`) and the shade name `deep-blue` (use `deepblue`). Both still work in 0.x.
 
