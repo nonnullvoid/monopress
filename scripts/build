@@ -18,7 +18,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mp_tokens as mp  # noqa: E402
 
-HEADER = "/* Monopress. Built from tokens/ and css/ by scripts/build. Do not edit. */\n"
+VERSION = (Path(__file__).resolve().parent.parent / "VERSION").read_text().strip()
+HEADER = "/* Monopress %s. Built from tokens/ and css/ by scripts/build. Do not edit. */\n" % VERSION
 
 # Old names kept working through 0.x (CHANGELOG lists them).
 SHADE_ALIASES = {"deepblue": ["deep-blue"]}
@@ -180,6 +181,7 @@ def build(out):
     (out / "monopress-grid.css").write_text(HEADER + (("\n" + grid.read_text()) if grid.exists() else ""))
 
     flat = {
+        "version": VERSION,
         "base": dict(root_vars),
         "grid": {m: dict(p) for m, p in grid_media},
         "default": {"night": night_default, "day": day_default},

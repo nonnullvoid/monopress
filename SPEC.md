@@ -85,10 +85,10 @@ Examples:
 2. **Showing another shade.** A preview of another shade, such as a swatch in the shade switcher, sets `data-shade` on that element so it reads that shade's own roles. It never copies the shade's values.
 3. **A browser or platform bug.**
    - The literal carries the comment `/* mp-literal: <reason>, <issue link> */`.
-   - It's listed in the repo's single exceptions file.
+   - It's listed in the repo's single exceptions file, `LITERALS.md`.
    - It's removed when the bug is fixed.
 
-A lint check fails the build on any literal colour outside shade definitions that isn't on that list.
+`scripts/check` fails on any literal colour outside the shade definitions that isn't on that list.
 
 ### 3.4 Shades and moods
 
@@ -124,7 +124,7 @@ It's never allowed for hierarchy, decoration or navigation.
 - **Custom roles:** a product adds its own, such as `--fn-gain`, `--fn-loss`, `--fn-cat-1` … `--fn-cat-n`.
 
 **Rules:**
-- **Contrast:** `--fn-<role>` meets 4.5:1 against `--bg` in every shade (WCAG AA for text). The generator enforces this.
+- **Contrast:** `--fn-<role>` meets 4.5:1 against `--bg`, and against its own `-subtle` tint, in every shade (WCAG AA for text). The build solves each role's lightness to meet this, and `scripts/check` enforces it.
 - **Never colour alone:** colour is never the only signal. Pair it with a label, an icon or a position.
 - **Restraint:**
   - Functional colour sits inside charts, tags, badges and status text.
@@ -331,9 +331,13 @@ A shadow is the shade's darkest step at low opacity.
   - **Style:** 1px `--border-subtle`, `--radius-sm`, no shadow.
   - **Hover:** underlines the title and strengthens the cover's border.
   - **Rows:** cards in a row share a top edge, so a longer dek never shifts a neighbour's cover.
-- **Action:** a bordered button with a trailing `→`.
+  - **Lead card:** media across eight columns and text across four, on the page's own grid.
+- **Action:** a link that does something, in mono with a bottom border and a trailing `→`.
+- **Button:** a plain bordered control in sans, for actions inside a tool.
 - **Facts:** a label/value list, with labels in the mono voice.
 - **Chip:** a pill-shaped toggle in sans with a mono count. The chosen chip is filled with the ink colour.
+- **Badge:** a small mono label for status or category. It takes a functional role's three tokens (§3.5), or stays neutral.
+- **Table:** mono headers in the metadata voice, hairline rows, and figures right-aligned in tabular numerals.
 - **Shade switcher:**
   - **Layout:** one strip of 20px squares touching edge to edge, inside a `--radius-sm` frame with a 1px `--border` ring.
   - **Each square** carries its own `data-shade` and shows that shade's paper with a serif "A" in its ink.

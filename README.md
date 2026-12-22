@@ -6,7 +6,7 @@ Monopress is a design system for editorial interfaces and printed pages. A Swiss
 
 Use it for tools, sites, apps and books. Plain CSS, no framework. MIT licensed.
 
-> **Status: 0.x, in progress.** The tokens and CSS are being built. Names may change before 1.0.
+> **Status: 0.1.0.** Usable, and still settling: names may change before 1.0, and every change is listed in the changelog.
 
 ---
 
@@ -16,7 +16,8 @@ Use it for tools, sites, apps and books. Plain CSS, no framework. MIT licensed.
 - **`tokens/`:** the source of truth, in the [W3C Design Tokens format](https://www.designtokens.org/tr/2025.10/) (2025.10).
 - **`css/`:** hand-written CSS that uses tokens only.
 - **`dist/`:** the built CSS and resolved tokens. Copy these into your project.
-- **`scripts/`:** `build` and `check`, in Python with no dependencies.
+- **`examples/`:** one page with every part, in every shade.
+- **`scripts/`:** `build` and `check`, in Python 3 with no dependencies. Change a token or a CSS file, then run `scripts/build` and `scripts/check`.
 
 ---
 
