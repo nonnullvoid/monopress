@@ -17,7 +17,7 @@ Use it for tools, sites, apps and books. Plain CSS, no framework. MIT licensed.
 - **`css/`:** hand-written CSS that uses tokens only.
 - **`dist/`:** the built CSS and resolved tokens. Copy these into your project.
 - **`examples/`:** one page with every part, in every shade.
-- **`scripts/`:** `build` and `check`, in Python 3 with no dependencies. Change a token or a CSS file, then run `scripts/build` and `scripts/check`.
+- **`scripts/`:** `build`, `check` and `generate`, in Python 3 with no dependencies. Change a token or a CSS file, then run `scripts/build` and `scripts/check`. `scripts/generate` makes a shade of your own from a hue (see SPEC §3.4).
 
 ---
 

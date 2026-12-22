@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+- `scripts/generate` makes a new shade from a hue, a strength and a mode, as a `.tokens` file or a CSS block. Lightness follows the system's paper-to-ink curve, and every contrast pair is solved, not just checked (SPEC §3.4). From the stock shades' own hue and strength it rebuilds all four with the same roles, each step within 0.04 ΔEok.
+- `mp_tokens.CONTRAST_PAIRS`: the contrast rules, now shared by `scripts/check` and the generator.
+
 ## [0.2.1] - 2026-12-21
 
 ### Fixed

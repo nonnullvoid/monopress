@@ -90,12 +90,12 @@ def base_vars(core):
 # ---------------------------------------------------------------- shades
 
 
-def shade_values(name, core):
+def shade_values(name, core, doc=None):
     """Resolve one shade: ramp, roles and functional roles, as ordered (name, css, hex) rows.
 
     hex is the opaque colour where there is one (None for shadows); css is what goes in the file.
     """
-    doc = mp.load_shade(name)
+    doc = doc or mp.load_shade(name)
     rows = []
     ramp = {}
     for path, t, _ in mp.walk(doc["scale"]):

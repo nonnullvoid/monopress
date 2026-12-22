@@ -188,3 +188,163 @@ def solve_functional(hue, chroma, bg, night):
         if contrast(h, bg) >= FN_MIN_CONTRAST and contrast(h, subtle) >= FN_MIN_CONTRAST:
             return h, subtle, mix(bg, h, FN_LINE_MIX), c
     raise ValueError("no legible colour for hue %s on %s" % (hue, bg))
+
+
+# ---------------------------------------------------------------- contrast pairs
+
+# (foreground role, background role, minimum). 4.5 is WCAG AA for body text; 3 is AA for
+# large text and UI parts. --fg-3 is small metadata text, so it's held to 4.5 too.
+# scripts/check tests every shade against these; generate_shade() solves for them.
+CONTRAST_PAIRS = [
+    ("fg", "bg", 4.5), ("fg", "surface", 4.5), ("fg", "surface-raised", 4.5),
+    ("fg-2", "bg", 4.5), ("fg-2", "surface", 4.5),
+    ("fg-3", "bg", 4.5),
+    ("fg-inverse", "accent", 4.5),
+    ("accent", "bg", 3.0),
+]
+
+
+# ---------------------------------------------------------------- shade generator
+#
+# A new shade from one hue, a strength (peak OKLCH chroma) and a mode. Lightness never
+# comes from the input: every shade of a mode shares one paper-to-ink curve, so the
+# roles keep their contrast. The curves and chroma shapes are the stock shades' own:
+# night is the mean of Deep Blue and Black, day the mean of Newsprint and White; the
+# chroma shape is Deep Blue's (night) or Newsprint's (day), scaled to the strength.
+
+GEN_LIGHTNESS = {
+    "night": [0.149, 0.179, 0.234, 0.305, 0.389, 0.487, 0.614, 0.742, 0.859, 0.937, 0.973],
+    "day": [0.968, 0.94, 0.904, 0.837, 0.743, 0.636, 0.525, 0.412, 0.307, 0.23, 0.177],
+}
+GEN_CHROMA_SHAPE = {
+    "night": [0.249, 0.309, 0.495, 0.668, 0.853, 1.0, 0.781, 0.501, 0.29, 0.131, 0.066],
+    "day": [0.236, 0.338, 0.462, 0.647, 0.887, 1.0, 0.81, 0.629, 0.365, 0.219, 0.141],
+}
+GEN_HI = (0.99, 0.1)          # day only: the step past the paper (lightness, share of strength)
+GEN_TINT_MIN = 0.03           # below this strength a shade is grey and takes the grey roles
+GEN_NUDGE = 0.005             # lightness moved per try when a contrast pair misses
+
+_S = lambda n: {"$value": "{scale.%s}" % n}  # noqa: E731
+
+
+def _alpha(ref, a):
+    return {"$value": ref["$value"], "$extensions": {EXT: {"alpha": a}}}
+
+
+def _shadow(step, y, blur, a):
+    px = lambda v: {"value": v, "unit": "px"}  # noqa: E731
+    return {"$type": "shadow", "$value": {"color": "{scale.%s}" % step, "offsetX": px(0), "offsetY": px(y),
+                                          "blur": px(blur), "spread": px(0)},
+            "$extensions": {EXT: {"alpha": a}}}
+
+
+def gen_roles(mode, tinted):
+    """The role map for a generated shade: the stock shade of the same mode and tint
+    (Deep Blue, Newsprint, Black or White), step for step and alpha for alpha."""
+    night = mode == "night"
+    paper, deep = ("0", "0") if night else ("0", "10")
+    if night:
+        bg, sub, srf, srf2, b, bs, bst = "1", "0", "2", "3", "3", "2", "4"
+        fg2, fg3, dis, inv = "8", "7" if tinted else "6", "5", "1"
+        acc, hov, act, accs = ("6", "7", "5", "5") if tinted else ("9", "10", "8", "10")
+        a = dict(accs=0.15, s=(0.4, 0.5, 0.6), ov=0.72, blur=0.85) if tinted else \
+            dict(accs=0.06, s=(0.6, 0.7, 0.8), ov=0.8, blur=0.88)
+        ov, blur = "0", "1"
+    else:
+        bg, sub, srf, srf2, b, bs, bst = "0", "hi", "hi", "0", "2", "1", "3"
+        fg2, fg3, dis, inv = "7", "6", "4", "0"
+        acc, hov, act = "9", "10", "8"
+        accs = "6" if tinted else "10"
+        a = dict(accs=0.14, s=(0.12, 0.16, 0.2), ov=0.45, blur=0.88) if tinted else \
+            dict(accs=0.05, s=(0.08, 0.1, 0.14), ov=0.72, blur=0.9)
+        ov, blur = ("9", "0") if tinted else ("0", "hi")
+    shadow = "0" if night else "10"
+    return {
+        "$type": "color",
+        "bg": _S(bg), "bg-subtle": _S(sub), "surface": _S(srf), "surface-raised": _S(srf2),
+        "border": _S(b), "border-subtle": _S(bs), "border-strong": _S(bst),
+        "fg": _S("10"), "fg-2": _S(fg2), "fg-3": _S(fg3), "fg-disabled": _S(dis), "fg-inverse": _S(inv),
+        "accent": _S(acc), "accent-hover": _S(hov), "accent-active": _S(act),
+        "accent-subtle": _alpha(_S(accs), a["accs"]),
+        "shadow-1": _shadow(shadow, 1, 3, a["s"][0]),
+        "shadow-2": _shadow(shadow, 4, 16, a["s"][1]),
+        "shadow-3": _shadow(shadow, 8, 32, a["s"][2]),
+        "overlay-bg": _alpha(_S(ov), a["ov"]),
+        "blur-surface": _alpha(_S(blur), a["blur"]),
+    }
+
+
+def _step(L, C, H):
+    c = max_chroma(L, H, C)
+    return {"$value": {"colorSpace": "oklch",
+                       "components": [round(L, 4), round(c, 4), round(H, 2) if c > 0 else "none"],
+                       "hex": oklch_to_hex(round(L, 4), round(c, 4), round(H, 2) if c > 0 else 0)}}
+
+
+def _step_hex(scale, k):
+    return scale[k]["$value"]["hex"]
+
+
+def generate_shade(hue, strength, mode, name="Custom"):
+    """A complete shade document (the same DTCG shape as tokens/shades/*.tokens).
+
+    hue: OKLCH hue angle. strength: peak OKLCH chroma, 0 for grey; each step is pulled
+    back into sRGB at its own lightness. mode: "night" or "day".
+    Every CONTRAST_PAIRS pair is met: when one misses, the step nearer the ink is moved
+    toward the ink until it passes (on the final hex), and the move is listed in
+    $extensions.monopress.generated.adjusted.
+    """
+    if mode not in GEN_LIGHTNESS:
+        raise ValueError("mode is night or day, not %r" % mode)
+    hue, strength = float(hue) % 360, max(0.0, float(strength))
+    Ls = list(GEN_LIGHTNESS[mode])
+    shape = GEN_CHROMA_SHAPE[mode]
+    tinted = strength >= GEN_TINT_MIN
+    roles = gen_roles(mode, tinted)
+    toward_ink = 1 if mode == "night" else -1
+    adjusted = {}
+
+    def build_scale():
+        sc = {str(i): _step(L, strength * shape[i], hue) for i, L in enumerate(Ls)}
+        if mode == "day":
+            sc["hi"] = _step(GEN_HI[0], strength * GEN_HI[1], hue)
+        return sc
+
+    scale = build_scale()
+    for _ in range(200):
+        miss = None
+        for fg, bg, need in CONTRAST_PAIRS:
+            a, b = (roles[r]["$value"][len("{scale."):-1] for r in (fg, bg))
+            if contrast(_step_hex(scale, a), _step_hex(scale, b)) < need:
+                miss = max((a, b), key=lambda k: -1 if k == "hi" else int(k))
+                break
+        if miss is None:
+            break
+        i = int(miss)
+        Ls[i] = min(1.0, max(0.0, Ls[i] + toward_ink * GEN_NUDGE))
+        for j in range(i + 1, 11):  # keep the ramp in order
+            if (Ls[j] - Ls[j - 1]) * toward_ink < 0.005:
+                Ls[j] = Ls[j - 1] + toward_ink * 0.005
+        adjusted[str(i)] = round(Ls[i] - GEN_LIGHTNESS[mode][i], 4)
+        scale = build_scale()
+    else:
+        raise ValueError("no legible shade for hue %s, strength %s, %s" % (hue, strength, mode))
+
+    meta = {"name": name, "mode": mode,
+            "generated": {"hue": round(hue, 2), "strength": round(strength, 4)}}
+    if adjusted:
+        meta["generated"]["adjusted"] = adjusted
+    return {
+        "$description": "%s: a generated %s shade, hue %g, strength %g." % (name, mode, round(hue, 2), round(strength, 4)),
+        "$extensions": {EXT: meta},
+        "scale": dict({"$type": "color", "$description": "Paper (0) to ink (10)."}, **scale),
+        "role": roles,
+    }
+
+
+def delta_e_ok(h1, h2):
+    """Euclidean distance in OKLab between two hex colours (deltaEOK; ~0.02 is a just-visible step)."""
+    def lab(h):
+        L, C, H = hex_to_oklch(h)
+        return L, C * math.cos(math.radians(H)), C * math.sin(math.radians(H))
+    return math.dist(lab(h1), lab(h2))

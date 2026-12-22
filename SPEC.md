@@ -108,6 +108,13 @@ Examples:
 
 The two standard moods are **Deep Blue · Newsprint**, which is the default, and **Black · White**.
 
+**Making a shade.** `scripts/generate` makes a new shade from three inputs: a hue, a strength (the peak OKLCH chroma; 0 is grey) and a mode.
+- **Lightness is not an input.** Every shade of a mode shares one paper-to-ink curve, taken from the stock shades, so the roles keep their contrast whatever the hue.
+- **Chroma** follows the stock ramp's shape: strongest mid-ramp, tapering toward paper and ink. Each step is pulled back into sRGB at its own lightness and hue.
+- **Roles** map the way the stock shade of the same mode does: Deep Blue's or Newsprint's when tinted, Black's or White's when grey.
+- **Contrast is solved, not just checked.** If one of the contrast pairs `scripts/check` tests misses (text roles at 4.5:1, the accent at 3:1), the step nearer the ink moves toward the ink until it passes, and the file records the move.
+- **Output:** a `.tokens` file in the same shape as the stock shades, or a CSS block to load after `monopress.css`.
+
 ### 3.5 Functional colour
 
 A second hue is allowed only when it carries meaning that tonal steps can't. There are three uses:

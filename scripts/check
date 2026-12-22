@@ -51,15 +51,8 @@ def check_tokens():
 
 # ---------------------------------------------------------------- 2. contrast
 
-# (foreground, background, minimum). 4.5 is WCAG AA for body text; 3 is AA for large
-# text and UI parts. --fg-3 is small metadata text, so it's held to 4.5 too.
-PAIRS = [
-    ("fg", "bg", 4.5), ("fg", "surface", 4.5), ("fg", "surface-raised", 4.5),
-    ("fg-2", "bg", 4.5), ("fg-2", "surface", 4.5),
-    ("fg-3", "bg", 4.5),
-    ("fg-inverse", "accent", 4.5),
-    ("accent", "bg", 3.0),
-]
+# The pairs and minimums live in mp_tokens.CONTRAST_PAIRS, shared with the shade generator.
+PAIRS = mp.CONTRAST_PAIRS
 
 
 def check_contrast(built):

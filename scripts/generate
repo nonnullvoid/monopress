@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Make a new shade from one hue, a strength and a mode (SPEC §3, mp_tokens.generate_shade).
+
+  scripts/generate --hue 150 --strength 0.1 --mode day --name Forest          a .tokens file
+  scripts/generate --hue 150 --strength 0.1 --mode day --name Forest --css    a CSS block
+  scripts/generate --stock                                                    rebuild the four stock shades and compare
+
+The .tokens output drops into tokens/shades/ (add it to monopress.resolver.json to build it).
+The CSS block goes next to dist/monopress.css: <html data-shade="forest">.
+Lightness is never an input: every shade of a mode shares one paper-to-ink curve.
+"""
+
+import argparse
+import importlib.machinery
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mp_tokens as mp  # noqa: E402
+
+build = importlib.machinery.SourceFileLoader("mp_build", str(Path(__file__).with_name("build"))).load_module()
+
+
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "custom"
+
+
+def css_block(doc, name):
+    _, rows = build.shade_values(slug(name), mp.load_core(), doc)
+    return build.block('[data-shade="%s"]' % slug(name), [(k, v) for k, v, _ in rows])
+
+
+def stock_report():
+    print("%-10s %-6s %7s %9s %9s  %s" % ("shade", "mode", "hue", "strength", "max ΔEok", "roles"))
+    for name in mp.shade_names():
+        stock = mp.load_shade(name)
+        mode = stock["$extensions"][mp.EXT]["mode"]
+        comps = [stock["scale"][str(i)]["$value"]["components"] for i in range(11)]
+        L, C, H = max(comps, key=lambda c: c[1])
+        hue = H if C > 0 else 0
+        gen = mp.generate_shade(hue, C, mode, name)
+        de = [mp.delta_e_ok(stock["scale"][str(i)]["$value"]["hex"], gen["scale"][str(i)]["$value"]["hex"]) for i in range(11)]
+        same = all(json.dumps(stock["role"][k], sort_keys=True) == json.dumps(gen["role"][k], sort_keys=True)
+                   for k in stock["role"] if not k.startswith("$"))
+        print("%-10s %-6s %7.2f %9.4f %9.3f  %s" % (name, mode, hue, C, max(de), "same" if same else "DIFFER"))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--hue", type=float, help="OKLCH hue angle, 0-360")
+    ap.add_argument("--strength", type=float, default=0.1, help="peak OKLCH chroma; 0 is grey (default 0.1)")
+    ap.add_argument("--mode", choices=("night", "day"), default="night")
+    ap.add_argument("--name", default="Custom")
+    ap.add_argument("--css", action="store_true", help="print a CSS block instead of a .tokens file")
+    ap.add_argument("--stock", action="store_true", help="rebuild the stock shades and compare")
+    a = ap.parse_args()
+    if a.stock:
+        return stock_report()
+    if a.hue is None:
+        ap.error("--hue is required")
+    doc = mp.generate_shade(a.hue, a.strength, a.mode, a.name)
+    print(css_block(doc, a.name) if a.css else json.dumps(doc, indent=2))
+
+
+if __name__ == "__main__":
+    main()
