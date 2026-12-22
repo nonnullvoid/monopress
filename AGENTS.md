@@ -1,0 +1,19 @@
+# Monopress repository
+
+You are inside **monopress**, a design system: tokens, CSS and the rules for using them.
+
+**What's here:**
+- `SPEC.md`: the rules. Read it before changing anything visual.
+- `tokens/`: the source of truth, as W3C Design Tokens (2025.10) files. Every value starts here.
+- `css/`: hand-written CSS. It uses tokens only.
+- `dist/`: built output. Never edit it by hand. Run `scripts/build`.
+- `scripts/`: `build` writes `dist/`. `check` lints and tests the build. `leak-scan.sh` guards against private text.
+
+**Rules that matter most:**
+- **No literal colours** outside a shade's ramp in `tokens/shades/`. Anything else is a role or derived from the ramp (SPEC §3.3). `scripts/check` fails on a literal colour.
+- **Functional colour** text meets 4.5:1 against `--bg` in every shade (SPEC §3.5).
+- **Classes** take the `mp-` prefix. Tokens are unprefixed.
+- **Every change to `tokens/` or `css/`** is followed by `scripts/build` and then `scripts/check`. Commit `dist/` with the source.
+- **Breaking changes** (a renamed token, class or shade) go in `CHANGELOG.md` and bump the version.
+
+**Tools:** Python 3 standard library only. Add no dependencies.
