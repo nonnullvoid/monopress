@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-21
+
 ### Fixed
 - The category colours didn't work in charts. Every role was solved to 4.5:1 text contrast, which pinned all four to nearly the same lightness. Neighbours were only about 9.5 apart (OKLab ΔE ×100), and violet and teal about 5 apart with colour blindness; teal read as grey on Newsprint and White.
   - **What they are now:** marks, not text. Each meets its own contrast target of at least 3:1 against the paper. The new set is plum, blue, sky and orange, and neighbours are at least 19 apart, and at least 11 apart with colour blindness, in every shade.

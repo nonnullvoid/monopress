@@ -6,7 +6,7 @@ Monopress is a design system for editorial interfaces and printed pages. A Swiss
 
 Use it for tools, sites, apps and books. Plain CSS, no framework. MIT licensed.
 
-> **Status: 0.4.0.** Usable, and still settling: names may change before 1.0, and every change is listed in the changelog.
+> **Status: 0.4.1.** Usable, and still settling: names may change before 1.0, and every change is listed in the changelog.
 
 ---
 
