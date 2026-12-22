@@ -1,4 +1,4 @@
-// Monopress 0.3.0. Built from js/generate.js by scripts/build. Do not edit.
+// Monopress 0.4.0. Built from js/generate.js by scripts/build. Do not edit.
 // Monopress shade generator, for the browser. A port of scripts/mp_tokens.py's
 // generate_shade() and of the build's shade CSS, so a page can make a shade live.
 // scripts/build writes it to dist/monopress-generate.js with the constants filled in
@@ -9,7 +9,7 @@
 //   const css = shadeCss(doc);                            // [data-shade="forest"] { ... }
 
 const DATA = {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "ext": "monopress",
   "contrastPairs": [
     [
