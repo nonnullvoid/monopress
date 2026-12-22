@@ -1,0 +1,37 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "version": "2025.10",
+  "name": "Monopress",
+  "description": "Base and functional tokens, then one shade. Pick the shade with the input {\"shade\": \"<name>\"}.",
+  "sets": {
+    "core": {
+      "sources": [
+        {"$ref": "base.tokens"},
+        {"$ref": "functional.tokens"}
+      ]
+    }
+  },
+  "modifiers": {
+    "shade": {
+      "default": "deepblue",
+      "contexts": {
+        "deepblue": [
+          {"$ref": "shades/deepblue.tokens"}
+        ],
+        "newsprint": [
+          {"$ref": "shades/newsprint.tokens"}
+        ],
+        "black": [
+          {"$ref": "shades/black.tokens"}
+        ],
+        "white": [
+          {"$ref": "shades/white.tokens"}
+        ]
+      }
+    }
+  },
+  "resolutionOrder": [
+    {"$ref": "#/sets/core"},
+    {"$ref": "#/modifiers/shade"}
+  ]
+}

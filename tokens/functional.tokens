@@ -1,0 +1,18 @@
+{
+  "$description": "Functional colour roles (SPEC §3.5). A role is a hue, not a swatch: the build solves its lightness in each shade so --fn-<role> meets 4.5:1 against --bg, and derives -subtle and -line from it. Hue is an OKLCH angle; chroma is the target OKLCH chroma, reduced if a shade can't reach it in sRGB.",
+  "fn": {
+    "$type": "number",
+    "success": {
+      "hue": {"$value": 155},
+      "chroma": {"$value": 0.11}
+    },
+    "warning": {
+      "hue": {"$value": 65},
+      "chroma": {"$value": 0.12}
+    },
+    "destructive": {
+      "hue": {"$value": 26},
+      "chroma": {"$value": 0.17}
+    }
+  }
+}

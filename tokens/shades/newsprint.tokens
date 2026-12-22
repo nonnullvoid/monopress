@@ -1,0 +1,122 @@
+{
+  "$description": "Newsprint: a day shade. Warm salmon newsprint paper to near-black espresso.",
+  "$extensions": {
+    "monopress": {"name": "Newsprint", "mode": "day"}
+  },
+  "scale": {
+    "$type": "color",
+    "$description": "Paper (0) to ink (10).",
+    "0": {
+      "$value": {"colorSpace": "oklch", "components": [0.9659, 0.022, 63.21], "hex": "#fff1e5"}
+    },
+    "1": {
+      "$value": {"colorSpace": "oklch", "components": [0.9395, 0.0315, 62.82], "hex": "#fbe7d6"}
+    },
+    "2": {
+      "$value": {"colorSpace": "oklch", "components": [0.9016, 0.043, 62.68], "hex": "#f4d9c2"}
+    },
+    "3": {
+      "$value": {"colorSpace": "oklch", "components": [0.8412, 0.0602, 62.72], "hex": "#e8c3a3"}
+    },
+    "4": {
+      "$value": {"colorSpace": "oklch", "components": [0.7546, 0.0826, 65.42], "hex": "#d4a577"}
+    },
+    "5": {
+      "$value": {"colorSpace": "oklch", "components": [0.6461, 0.0931, 65.42], "hex": "#b5824e"}
+    },
+    "6": {
+      "$value": {"colorSpace": "oklch", "components": [0.54, 0.0754, 60.16], "hex": "#8f6440"}
+    },
+    "7": {
+      "$value": {"colorSpace": "oklch", "components": [0.4378, 0.0586, 59.53], "hex": "#6a4a30"}
+    },
+    "8": {
+      "$value": {"colorSpace": "oklch", "components": [0.3294, 0.034, 47.66], "hex": "#443026"}
+    },
+    "9": {
+      "$value": {"colorSpace": "oklch", "components": [0.2505, 0.0204, 50.02], "hex": "#2a1f19"}
+    },
+    "10": {
+      "$value": {"colorSpace": "oklch", "components": [0.1945, 0.0131, 44.43], "hex": "#1a1310"}
+    },
+    "hi": {
+      "$value": {"colorSpace": "oklch", "components": [0.9873, 0.0096, 72.66], "hex": "#fffaf4"},
+      "$description": "One step past the paper, for surfaces lighter than the page."
+    }
+  },
+  "role": {
+    "$type": "color",
+    "bg": {"$value": "{scale.0}"},
+    "bg-subtle": {"$value": "{scale.hi}"},
+    "surface": {"$value": "{scale.hi}"},
+    "surface-raised": {"$value": "{scale.0}"},
+    "border": {"$value": "{scale.2}"},
+    "border-subtle": {"$value": "{scale.1}"},
+    "border-strong": {"$value": "{scale.3}"},
+    "fg": {"$value": "{scale.10}"},
+    "fg-2": {"$value": "{scale.7}"},
+    "fg-3": {"$value": "{scale.5}"},
+    "fg-disabled": {"$value": "{scale.4}"},
+    "fg-inverse": {"$value": "{scale.0}"},
+    "accent": {"$value": "{scale.9}"},
+    "accent-hover": {"$value": "{scale.10}"},
+    "accent-active": {"$value": "{scale.8}"},
+    "accent-subtle": {
+      "$value": "{scale.6}",
+      "$extensions": {
+        "monopress": {"alpha": 0.14}
+      }
+    },
+    "shadow-1": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{scale.8}",
+        "offsetX": {"value": 0, "unit": "px"},
+        "offsetY": {"value": 1, "unit": "px"},
+        "blur": {"value": 3, "unit": "px"},
+        "spread": {"value": 0, "unit": "px"}
+      },
+      "$extensions": {
+        "monopress": {"alpha": 0.12}
+      }
+    },
+    "shadow-2": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{scale.8}",
+        "offsetX": {"value": 0, "unit": "px"},
+        "offsetY": {"value": 4, "unit": "px"},
+        "blur": {"value": 16, "unit": "px"},
+        "spread": {"value": 0, "unit": "px"}
+      },
+      "$extensions": {
+        "monopress": {"alpha": 0.16}
+      }
+    },
+    "shadow-3": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{scale.8}",
+        "offsetX": {"value": 0, "unit": "px"},
+        "offsetY": {"value": 8, "unit": "px"},
+        "blur": {"value": 32, "unit": "px"},
+        "spread": {"value": 0, "unit": "px"}
+      },
+      "$extensions": {
+        "monopress": {"alpha": 0.2}
+      }
+    },
+    "overlay-bg": {
+      "$value": "{scale.9}",
+      "$extensions": {
+        "monopress": {"alpha": 0.45}
+      }
+    },
+    "blur-surface": {
+      "$value": "{scale.0}",
+      "$extensions": {
+        "monopress": {"alpha": 0.88}
+      }
+    }
+  }
+}
