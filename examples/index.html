@@ -232,12 +232,12 @@
   </section>
 
   <section class="mp-band">
-    <div data-shade="black" class="ex-scoped">
+    <div data-shade="newsprint" class="ex-scoped" id="ex-scoped">
       <div class="mp-frame mp-grid">
         <div class="mp-rail"><p class="mp-folio mp-folio--stack"><span>05</span><span>Scoped</span></p></div>
         <div class="mp-measure">
           <h2 class="mp-h2" style="margin: 0 0 var(--space-3)">A section on different paper</h2>
-          <p class="mp-body" style="margin: 0 0 var(--space-4)">This band carries <span class="mp-code">data-shade="black"</span>, the way a magazine runs one section on different paper.</p>
+          <p class="mp-body" style="margin: 0 0 var(--space-4)">This band carries <span class="mp-code" id="ex-scoped-code">data-shade="newsprint"</span>: the other shade of the page's mood, so it always contrasts. The way a magazine runs one section on different paper.</p>
           <span class="mp-badge mp-badge--success">Saved</span>
         </div>
       </div>
@@ -260,10 +260,19 @@
 <script>
   const root = document.documentElement;
   const swatches = document.querySelectorAll('.mp-swatch');
+  // Moods: each shade's partner in the other mode.
+  const partner = { deepblue: 'newsprint', newsprint: 'deepblue', black: 'white', white: 'black' };
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const scoped = document.getElementById('ex-scoped');
+  function current() { return root.dataset.shade || (dark.matches ? 'deepblue' : 'newsprint'); }
   function setShade(name) {
     if (name) root.dataset.shade = name; else delete root.dataset.shade;
     swatches.forEach(s => s.setAttribute('aria-pressed', String(s.dataset.shade === name)));
+    const other = partner[current()];
+    scoped.dataset.shade = other;
+    document.getElementById('ex-scoped-code').textContent = 'data-shade="' + other + '"';
   }
+  dark.addEventListener('change', () => setShade(root.dataset.shade));
   swatches.forEach(s => s.addEventListener('click', () => setShade(s.dataset.shade)));
   setShade(new URLSearchParams(location.search).get('shade'));
   document.querySelectorAll('#chips .mp-chip').forEach(c => c.addEventListener('click', () => {
