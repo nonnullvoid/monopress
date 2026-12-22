@@ -4,6 +4,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+- `.mp-field` keeps its label, control and hint together at the top when a grid stretches it, so fields side by side line up.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
