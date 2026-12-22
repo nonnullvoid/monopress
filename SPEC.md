@@ -114,6 +114,7 @@ The two standard moods are **Deep Blue · Newsprint**, which is the default, and
 - **Roles** map the way the stock shade of the same mode does: Deep Blue's or Newsprint's when tinted, Black's or White's when grey.
 - **Contrast is solved, not just checked.** If one of the contrast pairs `scripts/check` tests misses (text roles at 4.5:1, the accent at 3:1), the step nearer the ink moves toward the ink until it passes, and the file records the move.
 - **Output:** a `.tokens` file in the same shape as the stock shades, or a CSS block to load after `monopress.css`.
+- **In a browser:** `dist/monopress-generate.js` does the same, as an ES module (`generateShade`, `shadeCss`), for pages that make a shade live. It produces exactly what the Python generator does; `scripts/check` holds it to that.
 
 ### 3.5 Functional colour
 

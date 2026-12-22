@@ -15,9 +15,10 @@ Use it for tools, sites, apps and books. Plain CSS, no framework. MIT licensed.
 - **[`SPEC.md`](SPEC.md):** the rules, covering principles, voice, colour, type, grid, shape, motion, icons and patterns.
 - **`tokens/`:** the source of truth, in the [W3C Design Tokens format](https://www.designtokens.org/tr/2025.10/) (2025.10).
 - **`css/`:** hand-written CSS that uses tokens only.
-- **`dist/`:** the built CSS and resolved tokens. Copy these into your project.
+- **`js/`:** `generate.js`, the shade generator for browsers. The build fills in its constants and writes it to `dist/monopress-generate.js`.
+- **`dist/`:** the built CSS, the resolved tokens and the browser shade generator. Copy these into your project.
 - **`examples/`:** one page with every part, in every shade.
-- **`scripts/`:** `build`, `check` and `generate`, in Python 3 with no dependencies. Change a token or a CSS file, then run `scripts/build` and `scripts/check`. `scripts/generate` makes a shade of your own from a hue (see SPEC §3.4).
+- **`scripts/`:** `build`, `check`, `generate` and `parity`, in Python 3 with no dependencies. Change a token or a CSS file, then run `scripts/build` and `scripts/check`. `scripts/generate` makes a shade of your own from a hue (see SPEC §3.4). `scripts/parity` runs the browser generator in a JS engine, if one is installed, and holds it to the Python one.
 
 ---
 

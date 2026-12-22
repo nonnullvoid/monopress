@@ -8,6 +8,7 @@ Writes:
   dist/monopress.css       tokens, every shade, then css/*.css except grid.css
   dist/monopress-grid.css  css/grid.css (the grid's tokens are in monopress.css)
   dist/tokens.json         every token resolved, per shade
+  dist/monopress-generate.js   js/generate.js with its constants filled in (the shade generator, for browsers)
 """
 
 import argparse
@@ -195,7 +196,31 @@ def build(out):
         },
     }
     (out / "tokens.json").write_text(json.dumps(flat, indent=2) + "\n")
+
+    gen_src = mp.ROOT / "js" / "generate.js"
+    if gen_src.exists():
+        (out / "monopress-generate.js").write_text(
+            "// Monopress %s. Built from js/generate.js by scripts/build. Do not edit.\n" % VERSION
+            + gen_src.read_text().replace("__MONOPRESS_DATA__", json.dumps(generator_data(core), indent=2)))
     return shades
+
+
+def generator_data(core):
+    """The constants js/generate.js needs, from tokens/ and mp_tokens.py, so they live in one place."""
+    return {
+        "version": VERSION,
+        "ext": mp.EXT,
+        "contrastPairs": mp.CONTRAST_PAIRS,
+        "fnMinContrast": mp.FN_MIN_CONTRAST,
+        "fnSubtleMix": mp.FN_SUBTLE_MIX,
+        "fnLineMix": mp.FN_LINE_MIX,
+        "functional": {k: {"hue": v["hue"]["$value"], "chroma": v["chroma"]["$value"]}
+                       for k, v in core["fn"].items() if not k.startswith("$")},
+        "gen": {"lightness": mp.GEN_LIGHTNESS, "chromaShape": mp.GEN_CHROMA_SHAPE, "hi": list(mp.GEN_HI),
+                "tintMin": mp.GEN_TINT_MIN, "nudge": mp.GEN_NUDGE},
+        "roles": {"%s-%s" % (m, "tinted" if t else "grey"): mp.gen_roles(m, t)
+                  for m in ("night", "day") for t in (True, False)},
+    }
 
 
 def main():

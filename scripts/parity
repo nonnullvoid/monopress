@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Hold dist/monopress-generate.js to the Python generator, exactly.
+
+  scripts/parity                 run the cases in a JS engine (node, deno, bun, or macOS's jsc)
+  scripts/parity --emit DIR      write DIR/parity.html + the module, to run the cases in a browser
+
+For a spread of hues, strengths and both modes, Python makes the shade document and its CSS
+block; the JS module must produce the same document and the same CSS, character for character.
+"""
+
+import argparse
+import importlib.machinery
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mp_tokens as mp  # noqa: E402
+
+gen = importlib.machinery.SourceFileLoader("mp_generate", str(Path(__file__).with_name("generate"))).load_module()
+
+ENGINES = [
+    ["node"], ["deno", "run", "--allow-read"], ["bun"],
+    ["/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc", "-m"],
+]
+
+
+def cases():
+    out = [(h, s, m) for m in ("night", "day") for s in (0, 0.02, 0.05, 0.13, 0.4) for h in range(0, 360, 30)]
+    out += [(330, 0.4, "night"), (320, 0.4, "night"), (260.56, 0.1303, "night"), (65.42, 0.0931, "day"),
+            (-30, 0.1, "day"), (725.5, 0.08, "night")]
+    return [{"hue": h, "strength": s, "mode": m, "name": "Case %d" % i} for i, (h, s, m) in enumerate(out)]
+
+
+def expected():
+    res = []
+    for c in cases():
+        doc = mp.generate_shade(c["hue"], c["strength"], c["mode"], c["name"])
+        res.append(dict(c, doc=doc, css=gen.css_block(doc, c["name"])))
+    return res
+
+
+RUNNER = """import { generateShade, shadeCss } from "./monopress-generate.js";
+const out = typeof document === "undefined" && globalThis.print ? globalThis.print : console.log;  // a browser's print() is the print dialog
+const same = (a, b) => JSON.stringify(sort(a)) === JSON.stringify(sort(b));
+function sort(v) {
+  if (Array.isArray(v)) return v.map(sort);
+  if (v && typeof v === "object") return Object.fromEntries(Object.keys(v).sort().map((k) => [k, sort(v[k])]));
+  return v;
+}
+const CASES = %s;
+const bad = [];
+for (const c of CASES) {
+  const doc = generateShade(c.hue, c.strength, c.mode, c.name);
+  if (!same(doc, c.doc)) bad.push({ case: c.name, what: "doc", got: doc, want: c.doc });
+  const css = shadeCss(doc);
+  if (css !== c.css) bad.push({ case: c.name, what: "css", got: css, want: c.css });
+}
+const report = { cases: CASES.length, mismatches: bad.length, first: bad.slice(0, 2) };
+if (typeof document !== "undefined") document.body.textContent = JSON.stringify(report, null, 2);
+out(JSON.stringify(report));
+"""
+
+
+def write(dirpath):
+    dirpath = Path(dirpath)
+    dirpath.mkdir(parents=True, exist_ok=True)
+    shutil.copy(mp.ROOT / "dist" / "monopress-generate.js", dirpath / "monopress-generate.js")
+    (dirpath / "parity.mjs").write_text(RUNNER % json.dumps(expected()))
+    (dirpath / "parity.html").write_text('<!doctype html><meta charset="utf-8"><title>parity</title>'
+                                         '<pre>running…</pre><script type="module" src="parity.mjs"></script>\n')
+    return dirpath
+
+
+def run():
+    """Returns (engine, report) or (None, None) when no JS engine is installed."""
+    for eng in ENGINES:
+        if shutil.which(eng[0]) or Path(eng[0]).exists():
+            with tempfile.TemporaryDirectory() as tmp:
+                d = write(tmp)
+                p = subprocess.run(eng + [str(d / "parity.mjs")], capture_output=True, text=True, timeout=600)
+                if p.returncode:
+                    return eng[0], {"error": p.stderr.strip() or p.stdout.strip()}
+                return eng[0], json.loads(p.stdout.strip().splitlines()[-1])
+    return None, None
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--emit", type=Path)
+    a = ap.parse_args()
+    if a.emit:
+        print("parity: open %s in a browser" % (write(a.emit) / "parity.html"))
+        return
+    eng, rep = run()
+    if eng is None:
+        print("parity: no JS engine found (node, deno, bun or jsc); skipped")
+        return
+    print("parity (%s): %s" % (Path(eng).name, json.dumps(rep)[:2000]))
+    sys.exit(1 if rep.get("error") or rep.get("mismatches") else 0)
+
+
+if __name__ == "__main__":
+    main()

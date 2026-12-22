@@ -7,9 +7,12 @@
                unless it carries /* mp-literal: reason, link */ and is in LITERALS.md
   4. dist      dist/ is what scripts/build makes right now
   5. tests     the unit tests in scripts/tests pass
+  6. parity    dist/monopress-generate.js makes exactly what the Python generator makes
+               (skipped, with a note, when no JS engine is installed)
 """
 
 import filecmp
+import importlib.machinery
 import json
 import re
 import subprocess
@@ -134,6 +137,14 @@ def main():
                        capture_output=True, text=True)
     if t.returncode:
         fail("tests: failing\n" + t.stderr)
+    parity = importlib.machinery.SourceFileLoader("mp_parity", str(mp.ROOT / "scripts" / "parity")).load_module()
+    eng, rep = parity.run()
+    if eng is None:
+        notes.append("parity: no JS engine found (node, deno, bun or jsc); skipped")
+    elif rep.get("error") or rep.get("mismatches"):
+        fail("parity: dist/monopress-generate.js differs from the Python generator (%s): %s" % (Path(eng).name, json.dumps(rep)[:1500]))
+    else:
+        notes.append("parity: %d cases match (%s)" % (rep["cases"], Path(eng).name))
     for n in notes:
         print(n)
     if failures:

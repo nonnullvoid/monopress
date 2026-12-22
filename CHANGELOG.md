@@ -7,6 +7,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Added
 - `scripts/generate` makes a new shade from a hue, a strength and a mode, as a `.tokens` file or a CSS block. Lightness follows the system's paper-to-ink curve, and every contrast pair is solved, not just checked (SPEC §3.4). From the stock shades' own hue and strength it rebuilds all four with the same roles, each step within 0.04 ΔEok.
 - `mp_tokens.CONTRAST_PAIRS`: the contrast rules, now shared by `scripts/check` and the generator.
+- `dist/monopress-generate.js`: the generator as an ES module for browsers (`generateShade`, `shadeCss`, `shadeVars`, `contrast`, `slug`). Its constants come from `tokens/` and `mp_tokens.py` at build time.
+- `scripts/parity`, run by `scripts/check`: the JS generator must produce the same shade document and CSS as the Python one, character for character, over 126 cases. It uses node, deno, bun or macOS's `jsc`, whichever is installed, and is skipped with a note if none is. `--emit DIR` writes a page to run the cases in a browser.
 
 ## [0.2.1] - 2026-12-21
 
